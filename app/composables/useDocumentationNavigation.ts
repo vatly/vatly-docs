@@ -72,6 +72,7 @@ export function useDocumentationNavigation() {
       ]),
       group('Billing & operations', '/guides/billing-and-operations', [
         page('/guides/selling-workflow'),
+        page('/guides/discounts', 'Discounts'),
         page('/guides/webhooks'),
         page('/guides/testing'),
         page('/guides/payouts', 'Payouts & settlement'),
