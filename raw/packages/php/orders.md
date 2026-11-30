@@ -269,6 +269,32 @@ Below you'll find all properties for the Vatly Order resource.
   <tr>
     <td>
       <code>
+        discounts
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        Discount[]
+      </code>
+    </td>
+    
+    <td>
+      Every discount on the order, each listed once with the amount it takes off all lines added up. Empty when the order has no discount. Match an entry to its share on each line by <code>
+        id
+      </code>
+      
+      . See <a href="#discount-properties">
+        Discount properties
+      </a>
+      
+      .
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
         customerDetails
       </code>
     </td>
@@ -498,7 +524,7 @@ Below you'll find all properties for the Vatly Order resource.
     </td>
     
     <td>
-      Price per unit before taxes.
+      Price per unit before discounts, on the product's tax basis: excluding taxes for tax-exclusive products, including them for tax-inclusive products.
     </td>
   </tr>
   
@@ -516,7 +542,7 @@ Below you'll find all properties for the Vatly Order resource.
     </td>
     
     <td>
-      Line total including taxes.
+      Line total including taxes, after discounts.
     </td>
   </tr>
   
@@ -534,7 +560,7 @@ Below you'll find all properties for the Vatly Order resource.
     </td>
     
     <td>
-      Line subtotal before taxes.
+      Line subtotal before taxes, after discounts.
     </td>
   </tr>
   
@@ -659,6 +685,36 @@ Below you'll find all properties for the Vatly Order resource.
        on a signup line while the subscription is not available yet; retrieve the order again later to read it.
     </td>
   </tr>
+  
+  <tr>
+    <td>
+      <code>
+        discounts
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        Discount[]
+      </code>
+    </td>
+    
+    <td>
+      This line's share of each discount, in the order they apply. Empty when the line has no discount. <code>
+        subtotal
+      </code>
+      
+      , <code>
+        taxes
+      </code>
+      
+       and <code>
+        total
+      </code>
+      
+       are already net of it.
+    </td>
+  </tr>
 </tbody>
 </table>
 
@@ -675,6 +731,152 @@ foreach ($order->lines() as $line) {
 A subscription ID alone does not mean the subscription is active. Check the subscription's status before granting access.
 
 ---
+
+### Discount properties
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Name
+    </th>
+    
+    <th>
+      Type
+    </th>
+    
+    <th>
+      Description
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        id
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      Identifies this discount on this order; a line's share and the order's entry carry the same id. Every order and renewal gets new ids. <code>
+        null
+      </code>
+      
+       only on discounts applied before ids existed.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        description
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      The label sent with the discount, if any.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        discountType
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        percentage
+      </code>
+      
+       or <code>
+        fixed_amount
+      </code>
+      
+       (<code>
+        DiscountType::PERCENTAGE
+      </code>
+      
+      , <code>
+        DiscountType::FIXED_AMOUNT
+      </code>
+      
+      ). More values may be added; treat an unknown one as a discount of an unknown kind.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        percentage
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      The percentage taken off, as a decimal string, such as <code>
+        "20.00"
+      </code>
+      
+      . <code>
+        null
+      </code>
+      
+       for a fixed amount.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        amount
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        Money
+      </code>
+    </td>
+    
+    <td>
+      The amount taken off, always excluding taxes: €10.00 off a €121.00 price at a 21% tax rate reads <code>
+        8.26
+      </code>
+      
+      .
+    </td>
+  </tr>
+</tbody>
+</table>
+
+The `order.paid` and `order.payment_failed` webhook events carry the same `discounts` on the event and on each `OrderLineData`.
 
 ## Retrieve an order
 

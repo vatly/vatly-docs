@@ -757,6 +757,52 @@ Create a new hosted checkout for your customer.
        header, falling back to English. The response echoes back the folded language.
     </td>
   </tr>
+  
+  <tr>
+    <td>
+      <code>
+        discounts
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        array | null
+      </code>
+    </td>
+    
+    <td>
+      A discount on the whole checkout: at most one entry for now (a second returns <code>
+        422
+      </code>
+      
+      ). Each entry has a <code>
+        percentage
+      </code>
+      
+       or a fixed <code>
+        amount
+      </code>
+      
+       (a <code>
+        Money
+      </code>
+      
+       array in <code>
+        EUR
+      </code>
+      
+      ), not both, plus an optional <code>
+        description
+      </code>
+      
+      . See <a href="#discounts">
+        Discounts
+      </a>
+      
+      .
+    </td>
+  </tr>
 </tbody>
 </table>
 
@@ -845,6 +891,28 @@ $checkout = $vatly->checkouts->create([
 ```
 
 ---
+
+### Discounts
+
+Send `discounts` with one entry: a `percentage` (above 0 and below 100, at most three decimals) or a fixed `amount` in `EUR`, not both. An optional `description` (up to 255 characters) labels it on the checkout and the invoice. It reduces the first payment of each product only; renewals are charged the full price.
+
+A fixed `amount` follows the products' tax basis: it excludes taxes on tax-exclusive products and includes them on tax-inclusive ones. On a subscription on trial it comes off the first payment after the trial, on tax-inclusive prices too. Validation errors are keyed by position, such as `discounts.0.percentage`.
+
+```php
+$checkout = $vatly->checkouts->create([
+    'products' => [
+        ['id' => 'subscription_plan_Rk5pQrSvWm8NjLhYbUcP'],
+    ],
+    'discounts' => [
+        ['description' => 'Black Friday', 'percentage' => 20],
+        // or: ['description' => 'Welcome', 'amount' => ['value' => '10.00', 'currency' => 'EUR']],
+    ],
+    'redirectUrlSuccess' => 'https://example.com/success',
+    'redirectUrlCanceled' => 'https://example.com/canceled',
+]);
+```
+
+The resulting order and its lines list the discount under `discounts`; see [Discounts on the order](/packages/php/orders#discount-properties).
 
 ## Retrieve a checkout
 
