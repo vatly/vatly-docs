@@ -56,8 +56,10 @@ Review the generated diff and rerun the checks above. Do not hand-edit generated
 models, resources, clients or `docs/API.md`.
 
 Output models preserve extra fields and keep URLs and emails as strings. The
-generator handles two observed API differences: metadata `[]` becomes `{}`, and
-response product types stay open to catalogue values added before the next sync.
+generator handles three observed API differences: metadata `[]` becomes `{}`,
+response product types stay open to catalogue values added before the next sync, and
+order and order-line `discounts` default to `[]` for webhook payloads stored before
+discounts existed.
 Request validation follows the pinned schema: dictionaries are validated through the
 request model, request metadata limits are checked, and only spec-defined fields are
 sent, with `null` only where the specification allows it. Invalid responses raise `VatlyApiError`; avoid
@@ -81,11 +83,11 @@ logging response bodies that may contain personal data.
 <tbody>
   <tr>
     <td>
-      Production OpenAPI, retrieved 2026-11-24
+      Production OpenAPI, retrieved 2026-11-30
     </td>
     
     <td>
-      <a href="https://github.com/vatly/vatly-docs/blob/7ec49a749e7b3df53cfce8e498160f03003e0dd9/public/openapi.yaml" rel="nofollow">
+      <a href="https://github.com/vatly/vatly-docs/blob/0caf974016352f9aabb1910a01e3002ecd882d68/public/openapi.yaml" rel="nofollow">
         vatly-docs specification
       </a>
     </td>
@@ -105,11 +107,11 @@ logging response bodies that may contain personal data.
 </tbody>
 </table>
 
-The checked-in specification is byte-identical to that source and to the bundle
-published by Vatly's production release. Its SHA-256 is:
+The checked-in specification is byte-identical to that source, which docs.vatly.com
+serves. Its SHA-256 is:
 
 ```text
-a8aff52f58ff58cda5b1de0f911849ba21109ea07d5df66d55747262eb21f29d
+75c539cd33a5d3f5629ae5c806b9e0158ebcd48c1ff5d2a96f95a4ca47ed167c
 ```
 
 The specification's generated-at date is not its retrieval date.

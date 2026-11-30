@@ -114,6 +114,20 @@ def example(client: VatlyClient):
   <tr>
     <td>
       <code>
+        discounts
+      </code>
+    </td>
+    
+    <td>
+      Discount models applied to the order; each line also has its share in <code>
+        line.discounts
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
         links.customer_invoice
       </code>
     </td>
@@ -150,6 +164,29 @@ historical and unrelated lines. On a signup line, `subscription_id` is `None`
 until the subscription is available; read the order again later. An ID alone
 does not prove activation or entitlement: check the subscription's ownership and
 status before granting access.
+
+## Read discounts
+
+```python
+from decimal import Decimal
+from vatly import VatlyClient
+
+
+def example(client: VatlyClient):
+    order = client.orders.get("order_example")
+    off = {d.id: Decimal(d.amount.root.value) for d in order.discounts}
+    per_line = [(line.id, [d.id for d in line.discounts]) for line in order.lines]
+    return off, per_line
+```
+
+`order.discounts` lists each discount once with its total over all lines; each
+line's `discounts` holds its share, matched by `id`. Line `subtotal`, `taxes` and
+`total` are already net of discounts. A discount's `amount` always excludes taxes,
+even on tax-inclusive products. `discount_type` is `"percentage"` or
+`"fixed_amount"` today, but more values may be added: treat an unknown value as a
+discount of an unknown kind. `id` and `discount_type` are `None` only on discounts
+applied before they were recorded. Orders and lines in webhook events stored before
+discounts existed parse with empty `discounts`.
 
 ## List orders and request an invoice-details link
 
