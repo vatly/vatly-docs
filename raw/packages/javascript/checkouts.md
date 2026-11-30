@@ -541,6 +541,28 @@ For all fields and options, see the [Checkouts API reference](https://docs.vatly
       . Omit it to detect the shopper's language.
     </td>
   </tr>
+  
+  <tr>
+    <td>
+      <code>
+        discounts
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        CheckoutDiscount[]
+      </code>
+    </td>
+    
+    <td>
+      A discount on the whole checkout, see <a href="#discounts">
+        Discounts
+      </a>
+      
+      . At most one entry for now.
+    </td>
+  </tr>
 </tbody>
 </table>
 
@@ -566,6 +588,37 @@ const checkout = await vatly.checkouts.create({
 // Send the customer here:
 redirect(checkout.links.checkoutUrl.href);
 ```
+
+## Discounts
+
+`discounts` takes one entry for now: `{ percentage }` or `{ amount }`, with an
+optional `description` shown on the checkout and the invoice. The
+`CheckoutDiscount` type allows one of `percentage` and `amount`, not both.
+
+- `percentage` is above 0 and below 100, with at most three decimals.
+- `amount` is in EUR, on the same basis as the products' prices: including taxes
+on tax-inclusive products, excluding them on tax-exclusive ones. It must be
+below the subtotal it discounts. A customer paying in another currency gets it
+converted at checkout.
+
+The discount is spread over the lines in proportion to their subtotals and
+reduces each product's first payment only; renewals are charged the full price.
+For a subscription on trial, it applies to the first paid charge after the
+trial, on tax-inclusive prices too, where a fixed `amount` includes taxes.
+Validation errors are keyed `discounts.0.*`, such as `discounts.0.percentage`.
+
+```ts
+const checkout = await vatly.checkouts.create({
+  redirectUrlSuccess: "https://yourapp.com/success",
+  redirectUrlCanceled: "https://yourapp.com/canceled",
+  products: [{ id: "subscription_plan_abc123", quantity: 1 }],
+  discounts: [{ percentage: 20, description: "Black Friday" }],
+  // or: discounts: [{ amount: { value: "10.00", currency: "EUR" } }],
+});
+```
+
+The resulting order and its lines list the discount under `discounts`; see
+[Orders](/packages/javascript/orders#discounts).
 
 ## Retrieve a checkout
 

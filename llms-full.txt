@@ -11640,11 +11640,12 @@ For all fields and options, see the [Checkouts API reference](https://docs.vatly
 
 ### Optional attributes
 
-| Name         | Type     | Description                                                                                                                                                                                                      |
-| ------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `customerId` | `string` | Attach the checkout to an existing customer.                                                                                                                                                                     |
-| `metadata`   | `object` | Custom metadata echoed back on the checkout and resulting order.                                                                                                                                                 |
-| `locale`     | `string` | Language of the hosted checkout: `en`, `de`, `fr`, `nl`, `es`, `it`, `pt`, `pl`, `cs`, `ca`, `da`, `el`, `fi`, `hu`, `is`, `lt`, `lv`, `nb`, `sk`, `sl`, `sv` or `tr`. Omit it to detect the shopper's language. |
+| Name         | Type                 | Description                                                                                                                                                                                                      |
+| ------------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `customerId` | `string`             | Attach the checkout to an existing customer.                                                                                                                                                                     |
+| `metadata`   | `object`             | Custom metadata echoed back on the checkout and resulting order.                                                                                                                                                 |
+| `locale`     | `string`             | Language of the hosted checkout: `en`, `de`, `fr`, `nl`, `es`, `it`, `pt`, `pl`, `cs`, `ca`, `da`, `el`, `fi`, `hu`, `is`, `lt`, `lv`, `nb`, `sk`, `sl`, `sv` or `tr`. Omit it to detect the shopper's language. |
+| `discounts`  | `CheckoutDiscount[]` | A discount on the whole checkout, see [Discounts](https://docs.vatly.com/#discounts). At most one entry for now.                                                                                                 |
 
 `products[].trialDays` gives a subscription plan a trial of that many days. It
 must be at least `1`, and the API returns `422` when it is set on a one-off
@@ -11668,6 +11669,37 @@ const checkout = await vatly.checkouts.create({
 // Send the customer here:
 redirect(checkout.links.checkoutUrl.href);
 ```
+
+## Discounts
+
+`discounts` takes one entry for now: `{ percentage }` or `{ amount }`, with an
+optional `description` shown on the checkout and the invoice. The
+`CheckoutDiscount` type allows one of `percentage` and `amount`, not both.
+
+- `percentage` is above 0 and below 100, with at most three decimals.
+- `amount` is in EUR, on the same basis as the products' prices: including taxes
+  on tax-inclusive products, excluding them on tax-exclusive ones. It must be
+  below the subtotal it discounts. A customer paying in another currency gets it
+  converted at checkout.
+
+The discount is spread over the lines in proportion to their subtotals and
+reduces each product's first payment only; renewals are charged the full price.
+For a subscription on trial, it applies to the first paid charge after the
+trial, on tax-inclusive prices too, where a fixed `amount` includes taxes.
+Validation errors are keyed `discounts.0.*`, such as `discounts.0.percentage`.
+
+```ts
+const checkout = await vatly.checkouts.create({
+  redirectUrlSuccess: "https://yourapp.com/success",
+  redirectUrlCanceled: "https://yourapp.com/canceled",
+  products: [{ id: "subscription_plan_abc123", quantity: 1 }],
+  discounts: [{ percentage: 20, description: "Black Friday" }],
+  // or: discounts: [{ amount: { value: "10.00", currency: "EUR" } }],
+});
+```
+
+The resulting order and its lines list the discount under `discounts`; see
+[Orders](https://docs.vatly.com/packages/javascript/orders#discounts).
 
 ## Retrieve a checkout
 
@@ -11875,8 +11907,9 @@ For all fields and options, see the [Orders API reference](https://docs.vatly.co
 | `subtotal`           | `Money`         | Net amount (excl. tax).                                                                                                                    |
 | `reversedSubtotal`   | `Money`         | Net amount already reversed via refunds/chargebacks.                                                                                       |
 | `refundableSubtotal` | `Money`         | Net amount still refundable.                                                                                                               |
-| `taxSummary`         | `array`         | Per-rate VAT breakdown.                                                                                                                    |
+| `taxSummary`         | `array`         | Per-rate tax breakdown.                                                                                                                    |
 | `lines`              | `OrderLine[]`   | Line items, incl. `productType` / `productId` and `relatedResources`.                                                                      |
+| `discounts`          | `Discount[]`    | Every discount on the order, totalled over its lines. Empty when none.                                                                     |
 | `invoiceNumber`      | `string | null` | Assigned once the invoice is issued.                                                                                                       |
 | `paymentMethod`      | `string | null` | Payment method used.                                                                                                                       |
 | `metadata`           | `object | null` | Custom metadata carried from the checkout.                                                                                                 |
@@ -11903,6 +11936,39 @@ for (const line of order.lines) {
   const subscriptionId = line.relatedResources?.subscriptionId; // string | null | undefined
   if (subscriptionId) {
     const subscription = await vatly.subscriptions.get(subscriptionId);
+  }
+}
+```
+
+### Discounts
+
+`order.discounts` lists each discount once, with the amount it takes off all
+lines together. `lines[].discounts` holds each line's share, matched to the
+order's entry by `id`. Both are empty arrays when there is no discount, also in
+`order.*` webhooks.
+
+- `amount` always excludes taxes, like `subtotal`, also when the products' prices
+  include them: €10.00 off a €121.00 price at a 21% tax rate reads `8.26`.
+- A line's `subtotal`, `taxes` and `total` are already net of its discounts;
+  `basePrice` is the unit price before discounts.
+- `discountType` is `percentage` or `fixed_amount`, but more values may be
+  added. The `DiscountType` type accepts any string, so handle an unknown value.
+- `percentage` is a decimal string such as `"20.00"`, `null` for a
+  `fixed_amount` discount.
+- `id` names this application on this order, not a reusable coupon. `id` and
+  `discountType` are `null` only on discounts applied before they were recorded.
+
+```ts
+for (const discount of order.discounts) {
+  switch (discount.discountType) {
+    case "percentage":
+      console.log(`${discount.percentage}% off: ${discount.amount.value}`);
+      break;
+    case "fixed_amount":
+      console.log(`${discount.amount.value} off`);
+      break;
+    default:
+      console.log(`Discount of ${discount.amount.value}`);
   }
 }
 ```
