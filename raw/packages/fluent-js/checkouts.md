@@ -46,6 +46,30 @@ subscription. The subscription builder uses one plan; use `checkoutBuilder` for
 mixed carts. Quantity and trial days must be positive safe integers. Omit trial
 methods for no trial, or use `withTrialEndsAt(date)` to round up to whole days.
 
+## Discounts
+
+```ts
+import type { Vatly } from '@getvatly/fluent';
+
+export async function startWithDiscount(vatly: Vatly, customerId: string, planId: string) {
+  return vatly.subscribe({ vatlyId: customerId })
+    .toPlan(planId)
+    .withTrialDays(14)
+    .withPercentageDiscount(20, 'Launch offer')
+    .create();
+}
+```
+
+For a fixed amount, call `withAmountDiscount('10.00', 'Welcome')` instead; it
+takes a decimal string in EUR or an `EurMoney`. The discount reduces each
+product's first payment, and renewals are charged the full price. For a
+subscription on trial, that is its first payment after the trial. A fixed amount
+is on the products' tax basis: excluding taxes on tax-exclusive prices, including
+them on tax-inclusive ones. The description, up to 255 characters, is shown on the
+checkout, the receipt and the invoice. Vatly takes one discount per checkout for
+now; each call adds one, so a second returns a `422`. See the
+[Discounts guide](https://docs.vatly.com/guides/discounts).
+
 ## Payloads and retries
 
 Use a new builder per purchase. `payload(overrides?)` returns a detached request
