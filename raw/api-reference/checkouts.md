@@ -1162,11 +1162,11 @@ Take a discount off the checkout by sending `discounts` with one entry: a `perce
 
 - **Whole checkout.** The discount is spread over the discountable lines in proportion to each line's subtotal.
 - **First payment only.** It reduces the first payment of each product; subscription renewals are charged the full price. For a subscription on trial, the discount applies to its first payment after the trial, and stays on it if the plan or quantity changes during the trial.
-- **Fixed amounts follow the products' tax basis.** A fixed `amount` excludes VAT on tax-exclusive products and includes VAT on tax-inclusive ones: €10.00 off a €121.00 price including VAT charges €111.00. That also holds for a subscription on trial, whose first payment after the trial takes its share including VAT on tax-inclusive prices. It must be below the subtotal of the products it discounts on that same basis (counting a subscription on trial at its first payment). When the customer pays in another currency, it is converted at checkout.
+- **Fixed amounts follow the products' tax basis.** A fixed `amount` excludes taxes on tax-exclusive products and includes them on tax-inclusive ones: €10.00 off a €121.00 price including taxes charges €111.00. That also holds for a subscription on trial, whose first payment after the trial takes its share including taxes on tax-inclusive prices. It must be below the subtotal of the products it discounts on that same basis (counting a subscription on trial at its first payment). When the customer pays in another currency, it is converted at checkout.
 
 Validation errors for a discount are keyed by its position, such as `discounts.0.percentage` (see [Errors](/guides/errors)). The [Discounts guide](/guides/discounts) walks through trials, mixed checkouts and invoices.
 
-The resulting order and its lines list the discount under `discounts`. There, a discount's `amount` always excludes VAT, like `subtotal`: the €10.00 above reads `8.26` at 21% VAT. See [the order model](/api-reference/orders#the-order-model).
+The resulting order and its lines list the discount under `discounts`. There, a discount's `amount` always excludes taxes, like `subtotal`: the €10.00 above reads `8.26` at a 21% tax rate. See [the order model](/api-reference/orders#the-order-model).
 
 <code-group sync="api">
 
