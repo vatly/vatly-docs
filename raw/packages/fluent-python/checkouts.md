@@ -59,6 +59,32 @@ async def example(vatly: Vatly):
 Use the general builder for mixed carts. Reusing a subscription builder replaces
 its plan item rather than appending another.
 
+## Add a discount
+
+```python
+from vatly_fluent import Vatly
+
+
+async def example(vatly: Vatly):
+    return (
+        await vatly.subscribe()
+        .to_plan("subscription_plan_example")
+        .with_trial_days(14)
+        .with_percentage_discount(20, "Launch offer")
+        .create()
+    )
+```
+
+For a fixed amount, call `.with_amount_discount("10.00", "Welcome")` instead. It
+takes a decimal string in EUR or an `EurMoney`. The discount reduces each
+product's first payment, and renewals are charged the full price. For a
+subscription on trial, that is its first payment after the trial. A fixed amount
+is on the products' tax basis: excluding taxes on tax-exclusive prices, including
+them on tax-inclusive ones. The description, up to 255 characters, is shown on the
+checkout, the receipt and the invoice. Vatly takes one discount per checkout for
+now; each call adds one, so a second raises `FluentError` before sending. See the
+[Discounts guide](https://docs.vatly.com/guides/discounts).
+
 <table>
 <thead>
   <tr>
@@ -150,6 +176,22 @@ its plan item rather than appending another.
     
     <td>
       Add checkout details
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        with_percentage_discount
+      </code>
+      
+      , <code>
+        with_amount_discount
+      </code>
+    </td>
+    
+    <td>
+      Take a discount off the first payments
     </td>
   </tr>
   

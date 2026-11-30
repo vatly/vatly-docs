@@ -8979,7 +8979,7 @@ Every request's `User-Agent` names each package involved, with its version: the 
 
 ```php
 $vatly->getApiClient()->addVersionString('acme/vatly-shop-plugin/1.4.0');
-// User-Agent: vatly/vatly-api-php/0.1.0-alpha.40 PHP/8.4.1 curl/8.14.1 vatly/vatly-fluent-php/0.8.0-alpha.37 acme/vatly-shop-plugin/1.4.0
+// User-Agent: vatly/vatly-api-php/0.1.0-alpha.41 PHP/8.4.1 curl/8.14.1 vatly/vatly-fluent-php/0.8.0-alpha.38 acme/vatly-shop-plugin/1.4.0
 ```
 
 ## Add storage only when you need it
@@ -9183,6 +9183,29 @@ The result is a checkout, not a local subscription. `subscription.started` creat
 Metadata is an object of string values: at most 50 keys, keys up to 40 characters, values up to 500 characters. Integer and float values are sent as strings, and an empty array sends no metadata. Test mode follows the API key; the builders' `inTestmode()` and `withTestmode()` do not change the request.
 
 Both builders support `withLocale()` and `withBillingAddress()`. Address values prefill hosted fields; the customer can still edit them. A supplied country takes precedence over IP detection. A supplied tax ID is registered only when checkout is submitted.
+
+## Add a discount
+
+Take a percentage or a fixed EUR amount off the checkout. Both builders take the same methods:
+
+```php
+use Vatly\Fluent\CustomerProfile;
+
+$checkout = $vatly->subscriptionBuilder(new CustomerProfile(vatlyId: 'customer_example'))
+    ->toPlan('subscription_plan_example')
+    ->withTrialDays(14)
+    ->withPercentageDiscount(20, 'Launch offer')
+    ->create();
+```
+
+For a fixed amount, call `withAmountDiscount('10.00', 'Welcome')` instead. It takes a decimal string in EUR or a `Vatly\API\Types\Money`.
+
+- The discount reduces each product's first payment; renewals are charged the full price. For a subscription on trial, that is its first payment after the trial.
+- A fixed amount is on the products' tax basis: excluding taxes on tax-exclusive prices, including them on tax-inclusive ones. It must be below the subtotal it discounts.
+- The description, up to 255 characters, is shown on the checkout, the receipt and the invoice.
+- A checkout takes one discount for now. Each call adds one, so a second call returns a `422` from the API.
+
+The paid order lists the discount under `discounts`, and each line its share; see the [Discounts guide](https://docs.vatly.com/guides/discounts){rel="&#x22;nofollow&#x22;"}.
 
 ## Override a price
 
@@ -14641,6 +14664,32 @@ async def example(vatly: Vatly):
 Use the general builder for mixed carts. Reusing a subscription builder replaces
 its plan item rather than appending another.
 
+## Add a discount
+
+```python
+from vatly_fluent import Vatly
+
+
+async def example(vatly: Vatly):
+    return (
+        await vatly.subscribe()
+        .to_plan("subscription_plan_example")
+        .with_trial_days(14)
+        .with_percentage_discount(20, "Launch offer")
+        .create()
+    )
+```
+
+For a fixed amount, call `.with_amount_discount("10.00", "Welcome")` instead. It
+takes a decimal string in EUR or an `EurMoney`. The discount reduces each
+product's first payment, and renewals are charged the full price. For a
+subscription on trial, that is its first payment after the trial. A fixed amount
+is on the products' tax basis: excluding taxes on tax-exclusive prices, including
+them on tax-inclusive ones. The description, up to 255 characters, is shown on the
+checkout, the receipt and the invoice. Vatly takes one discount per checkout for
+now; each call adds one, so a second raises `FluentError` before sending. See the
+[Discounts guide](https://docs.vatly.com/guides/discounts){rel="&#x22;nofollow&#x22;"}.
+
 | Builder method                                            | Purpose                                                     |
 | --------------------------------------------------------- | ----------------------------------------------------------- |
 | `with_items`                                              | Append detached cart items                                  |
@@ -14648,6 +14697,7 @@ its plan item rather than appending another.
 | `with_trial_days`, `with_trial_ends_at`                   | Trial length or aware deadline, rounded up to whole days    |
 | `with_redirect_url_success`, `with_redirect_url_canceled` | Override default redirects                                  |
 | `with_locale`, `with_metadata`, `with_billing_address`    | Add checkout details                                        |
+| `with_percentage_discount`, `with_amount_discount`        | Take a discount off the first payments                      |
 | `payload`                                                 | Inspect a detached wire-format dictionary without a request |
 | `in_testmode`, `in_live_mode`                             | Assert the existing key's mode                              |
 
@@ -15076,12 +15126,6 @@ Fluent pins one exact `vatly-api-python` version from PyPI in `pyproject.toml`;
 `uv.lock` records its hashes. To move to a new SDK version, change the pin, run
 `uv lock`, and run the full checks. Use a new Fluent alpha version when dependency
 behavior changes.
-
-Until `add_version_string` ships in a released SDK (vatly/vatly-api-python#5),
-`[tool.uv.sources]` points `uv` at its merge commit on the SDK's `main` for
-development and CI. Package metadata still pins `vatly-api-python==0.1.0a4` from
-PyPI, where Fluent skips its `User-Agent` token. Once the SDK is released, remove
-the source, pin the release, and run `uv lock`.
 
 ## Documentation sync
 
