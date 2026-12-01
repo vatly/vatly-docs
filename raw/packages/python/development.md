@@ -83,11 +83,11 @@ logging response bodies that may contain personal data.
 <tbody>
   <tr>
     <td>
-      Production OpenAPI, retrieved 2026-11-30
+      Production OpenAPI, retrieved 2026-12-01
     </td>
     
     <td>
-      <a href="https://github.com/vatly/vatly-docs/blob/0caf974016352f9aabb1910a01e3002ecd882d68/public/openapi.yaml" rel="nofollow">
+      <a href="https://github.com/vatly/vatly-docs/blob/90c44f87cccb5beca117464ee161437577e05640/public/openapi.yaml" rel="nofollow">
         vatly-docs specification
       </a>
     </td>
@@ -111,7 +111,7 @@ The checked-in specification is byte-identical to that source, which docs.vatly.
 serves. Its SHA-256 is:
 
 ```text
-75c539cd33a5d3f5629ae5c806b9e0158ebcd48c1ff5d2a96f95a4ca47ed167c
+658a9b4715267c930943e3b0a7f3e5a31641b33f3a1e8326b4f5114642522a24
 ```
 
 The specification's generated-at date is not its retrieval date.
