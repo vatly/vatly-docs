@@ -2016,6 +2016,8 @@ This endpoint allows you to cancel a subscription. By default, the subscription 
 
 During the grace period the subscription's `status` is `on_grace_period` and `canceledAt` is set, while `endedAt` stays `null`. A grace-period cancellation can still be reversed with [Resume a subscription](#resume-a-subscription) until the period lapses. A subscription canceled with `immediately=true` (status `canceled`) cannot be reactivated; create a new subscription instead.
 
+Canceling a subscription that has already ended, or canceling with a grace period while it is already on its grace period, changes nothing: the response is still `204` and no webhook is sent. Canceling immediately while it is on its grace period ends it now.
+
 ### Optional query parameters
 
 <table>
