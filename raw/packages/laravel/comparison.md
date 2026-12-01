@@ -459,7 +459,7 @@ if ($user->subscribed()) {
 }
 
 $user->subscription()->swap('subscription_plan_other');
-$user->subscription()->cancel();      // Vatly decides immediate vs. grace
+$user->subscription()->cancel();      // at the end of the current period (grace period)
 $user->subscription()->resume();      // while on the grace period
 
 // One-off purchase

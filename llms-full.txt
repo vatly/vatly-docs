@@ -7334,15 +7334,31 @@ If you do not provide a custom key, the SDK generates one automatically for the 
 
 `DELETE /v1/subscriptions/:id`
 
-Cancel a subscription. The subscription will remain active until the end of the current billing period.
+Cancel a subscription. By default it stays active until the end of the current billing period, and you can resume it until then. Pass `immediately: true` to end it now.
+
+`cancel()` returns nothing: the API answers `204 No Content`. Fetch the subscription again to read its new status, or handle the `subscription.canceled_with_grace_period` or `subscription.canceled_immediately` webhook.
 
 ```php
-$subscription = $vatly->subscriptions->cancel('subscription_abc123');
+$vatly->subscriptions->cancel('subscription_abc123');
 
-// Subscription is now on grace period until current period ends
+// Read the new state
+$subscription = $vatly->subscriptions->get('subscription_abc123');
 echo $subscription->status;        // 'on_grace_period'
 echo $subscription->renewedUntil;  // Current billing period end
+
+// Or end another subscription now instead of at the end of the period
+$vatly->subscriptions->cancel('subscription_other', immediately: true);
 ```
+
+If you already have a `Subscription` resource instance:
+
+```php
+$subscription->cancel();                  // at the end of the period
+// or
+$subscription->cancel(immediately: true); // now
+```
+
+The instance is not updated; fetch the subscription again with `get()` to read its new status.
 
 ---
 
@@ -9264,7 +9280,7 @@ The next renewal uses the new price. Each method also accepts an options array f
 
 ## Cancel and resume
 
-Request cancellation:
+Cancel at the end of the current period (grace period):
 
 ```php
 $vatly->subscription($localSubscription)->cancel();
@@ -10288,10 +10304,9 @@ See [Webhooks](https://docs.vatly.com/packages/laravel/webhooks) for the full ev
 $user->subscription()->cancel();
 ```
 
-The actual cancellation is processed via webhooks. Depending on the Vatly configuration, the subscription may:
+`cancel()` cancels at the end of the current period: the subscription enters a grace period and stays valid until then, and you can `resume()` it in the meantime. The local subscription is updated when the `subscription.canceled_with_grace_period` webhook arrives (`SubscriptionCanceledWithGracePeriod` event), which carries the end date.
 
-- End immediately (`SubscriptionCanceledImmediately` event)
-- Enter a grace period (`SubscriptionCanceledWithGracePeriod` event)
+A subscription canceled immediately elsewhere, for example through the API with `immediately=true`, sends `subscription.canceled_immediately` (`SubscriptionCanceledImmediately` event) instead, and the package ends the local subscription.
 
 A subscription can also be canceled **by Vatly**, not by your `cancel()` call: when payment recovery for a failed renewal is exhausted, Vatly hard-cancels it and sends `subscription.canceled_for_nonpayment` (`SubscriptionCanceledForNonpayment`). The package ends the local subscription exactly as it does for an immediate cancellation — its `ends_at` is stamped, `canceled()` flips to `true` — so you don't need any special handling to keep local state correct.
 
@@ -10701,7 +10716,7 @@ if ($user->subscribed()) {
 }
 
 $user->subscription()->swap('subscription_plan_other');
-$user->subscription()->cancel();      // Vatly decides immediate vs. grace
+$user->subscription()->cancel();      // at the end of the current period (grace period)
 $user->subscription()->resume();      // while on the grace period
 
 // One-off purchase
