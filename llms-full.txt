@@ -8738,14 +8738,11 @@ non-Vatly orders. The guard lives in `src/Support/MoRInvoiceGuard.php`.
 
 ## Hooks used
 
-> **FluentCart version note.** The gateway integration (registration, checkout,
-> refunds, and the `order.paid` confirmation + Vatly-invoice stamping) has been
-> ported to and verified against **FluentCart free 2.2.0**. The two
-> Merchant-of-Record email/receipt guard hooks in the table below still carry
-> their original `// verified: FluentCart free 1.3.28` file\:line references and
-> have **not** yet been re-verified against 2.2.0: the hook names and line
-> numbers may have moved, so re-confirm they still exist and fire before relying
-> on the email-suppression guard on 2.2.0.
+> **FluentCart version note.** The plugin supports FluentCart 2.3 or newer.
+> Every hook and file\:line reference below is verified against **FluentCart
+> free 2.3.3**. On a real 2.3.3 store the email guard suppresses only
+> `order_paid_customer` for a Vatly order, and the receipt page shows the
+> Vatly invoice link.
 
 The guard wires only hooks confirmed to exist **and fire**. Each wired hook
 carries a `// verified: …` file\:line comment in the source.
