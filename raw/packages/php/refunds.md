@@ -336,6 +336,126 @@ Below you'll find all properties for the Vatly Refund resource.
 
 ---
 
+### Refund line properties
+
+Besides `id`, `description`, `quantity`, `basePrice`, `total`, `subtotal` and `taxes`, each refund line says which order line it reverses:
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Name
+    </th>
+    
+    <th>
+      Type
+    </th>
+    
+    <th>
+      Description
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        originalOrderLineId
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      The <code>
+        id
+      </code>
+      
+       of the line on the original order, which is the <code>
+        itemId
+      </code>
+      
+       a partial refund was requested for.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        productType
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      The original order line's <code>
+        productType
+      </code>
+      
+      , such as <code>
+        one_off_product
+      </code>
+      
+      , <code>
+        subscription_plan
+      </code>
+      
+       or <code>
+        subscription
+      </code>
+      
+      . New values may appear.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        productId
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      The original order line's <code>
+        productId
+      </code>
+      
+      . <code>
+        null
+      </code>
+      
+       when that line has no product.
+    </td>
+  </tr>
+</tbody>
+</table>
+
+```php
+foreach ($refund->lines() as $line) {
+    if ($line->productType === 'one_off_product') {
+        revokeAccess($line->productId);
+    }
+}
+```
+
+A refund line on a partial refund carries quantity 1 and an amount, not a number of refunded units.
+
 ## Create a partial refund
 
 `POST /v1/orders/:orderId/refunds`

@@ -329,7 +329,7 @@ Every request's `User-Agent` starts with `vatly/vatly-api-php/<version>`, follow
 
 ```php
 $vatly->addVersionString('acme/vatly-shop-plugin/1.4.0');
-// User-Agent: vatly/vatly-api-php/0.1.0-alpha.42 PHP/8.4.1 curl/8.5.0 acme/vatly-shop-plugin/1.4.0
+// User-Agent: vatly/vatly-api-php/0.1.0-alpha.43 PHP/8.4.1 curl/8.5.0 acme/vatly-shop-plugin/1.4.0
 ```
 
 ## Error handling
@@ -474,6 +474,28 @@ When the API answers with an error, the SDK throws an `ApiException`, or the sub
   
   <tr>
     <td>
+      <code>
+        503
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        ServiceUnavailableException
+      </code>
+    </td>
+    
+    <td>
+      Vatly is temporarily unavailable, or creating checkouts is paused. Nothing was processed: retry the same request, with the same idempotency key, after <code>
+        getRetryAfter()
+      </code>
+      
+       seconds.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
       other
     </td>
     
@@ -586,11 +608,39 @@ An `ApiException` without a status code means no response arrived (for example, 
         429
       </code>
       
-       and on a <code>
+       and <code>
+        503
+      </code>
+      
+      , and on a <code>
         409
       </code>
       
        while an idempotent request is in progress.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        getErrorCode()
+      </code>
+    </td>
+    
+    <td>
+      The error's machine-readable <code>
+        code
+      </code>
+      
+      , such as <code>
+        service_unavailable
+      </code>
+      
+      , or <code>
+        null
+      </code>
+      
+      . New codes may be added.
     </td>
   </tr>
   
