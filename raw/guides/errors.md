@@ -146,7 +146,11 @@ Here is a list of the different categories of status codes returned by the Vatly
     </td>
     
     <td>
-      Forbidden - The API key doesn't have permission for this action.
+      Forbidden - The API key doesn't have permission for this action, or the account is suspended (<code>
+        account_suspended
+      </code>
+      
+      ).
     </td>
   </tr>
   
@@ -213,6 +217,26 @@ Here is a list of the different categories of status codes returned by the Vatly
       Internal Server Error - Something went wrong on Vatly's end.
     </td>
   </tr>
+  
+  <tr>
+    <td>
+      <code>
+        503
+      </code>
+    </td>
+    
+    <td>
+      Service Unavailable - Temporarily unavailable: creating checkouts is paused, or Vatly couldn't handle the request just now (<code>
+        service_unavailable
+      </code>
+      
+      ). Retry after <code>
+        Retry-After
+      </code>
+      
+       seconds.
+    </td>
+  </tr>
 </tbody>
 </table>
 
@@ -237,6 +261,28 @@ Some errors also include an optional `details` object with structured context ab
     "resource_type": "checkout",
     "resource_id": "checkout_abc123"
   }
+}
+```
+
+### Suspended accounts
+
+When Vatly has suspended your account, every request with your live and test API keys returns `403` with the code `account_suspended`. Retrying won't help: contact the support address in the message. You can still sign in to the dashboard to view your data.
+
+```json [Suspended account]
+{
+  "message": "This merchant account has been suspended. Contact hello@vatly.com for help.",
+  "code": "account_suspended"
+}
+```
+
+### Temporarily unavailable
+
+If Vatly can't handle the request at that moment, it returns `503` with the code `service_unavailable` and a `Retry-After` header. This is answered before your request is processed: nothing was done and nothing was stored under its `Idempotency-Key`, so retry the same request with the same key after the interval. It never means your account was suspended. A failure after your request was processed, for example while sending its webhooks, is an ordinary `500`: the change may already have taken effect, so check the resource before retrying with a new key.
+
+```json [Account status unavailable]
+{
+  "message": "This request could not be completed right now. Retry in a moment.",
+  "code": "service_unavailable"
 }
 ```
 
