@@ -220,7 +220,7 @@ info:
     | 409 | Conflict - idempotency mismatch, request still in progress, outcome unknown, or concurrent write |
     | 422 | Unprocessable Entity - Validation failed |
     | 429 | Too Many Requests - Rate limit exceeded |
-    | 500 | Internal Server Error - a change the request made may already have taken effect; the same `Idempotency-Key` replays this answer, so check the resource before retrying with a new key |
+    | 500 | Internal Server Error - a change the request made may already have taken effect; a write sent with an `Idempotency-Key` that was recorded replays this answer for that key, so check the resource before retrying with a new key |
     | 503 | Service Unavailable - temporarily unavailable, with `Retry-After`: checkout creation is paused, or Vatly couldn't check the account's status (`code: service_unavailable`); answered before processing, so a retry with the same `Idempotency-Key` is safe |
   contact:
     name: Vatly Support
@@ -5425,8 +5425,9 @@ components:
           under its `Idempotency-Key`: retry the same request, with the same
           key, after `Retry-After` seconds
         - `500` Internal Server Error — an unexpected error occurred. A change
-          the request made may already have taken effect, and the same
-          `Idempotency-Key` replays this answer, so check the resource before
+          the request made may already have taken effect. A write sent with an
+          `Idempotency-Key` that was recorded replays this answer for that key
+          (`GET` requests ignore the key), so check the resource before
           retrying with a new key
 
         The body is always the standard `Error` shape.
