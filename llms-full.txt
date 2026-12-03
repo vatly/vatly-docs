@@ -8750,6 +8750,8 @@ Refunds issued from the FluentCart admin go through Vatly, then are recorded on 
 
 Vatly refunds are asynchronous: the FluentCart refund starts with Vatly's initial status, usually `pending`, and moves to `refunded` once Vatly confirms it.
 
+A refund issued from the Vatly dashboard is recorded in FluentCart when Vatly confirms it. FluentCart then knows which items were refunded and passes them to other plugins in `fluent_cart/order_refunded` and `fluent_cart/order_partially_refunded` as `refunded_items`, so a plugin that grants access per product can revoke the right access. No stock is restored and no units are counted as refunded: a partial refund is an amount, not a number of units.
+
 Each FluentCart transaction keeps the mode (test or live) it had at checkout. Refunds use the API key for that record's mode, not the gateway's current setting.
 
 ## Data the plugin stores
