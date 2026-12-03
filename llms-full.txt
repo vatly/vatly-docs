@@ -13358,7 +13358,9 @@ async def example():
 
 Async resource methods use `await`; pagination uses `async for`. Both clients
 return Pydantic models. Python fields use snake\_case; dictionary inputs use Vatly's
-camelCase wire keys. Unknown response fields are preserved.
+camelCase wire keys. Unknown response fields are preserved, and response enum fields
+are open: a value added to the API later, such as a new status, parses as a plain
+string. Request fields stay limited to the values the specification allows.
 
 ## Choose a guide
 
@@ -13407,7 +13409,10 @@ def example():
 | `RequestOptions.headers`         | Additional request headers                                              |
 
 Retryable failures include connection/timeouts, rate limits and eligible server
-errors. Mutations receive an automatic key for internal retries; persist your own
+errors. A `503` raises `VatlyServiceUnavailableError` with `retry_after` set; with
+`code == "service_unavailable"` nothing was processed, so the SDK retries it for every
+request and you can retry the same call, with the same idempotency key, after
+`retry_after` seconds. Mutations receive an automatic key for internal retries; persist your own
 key when retrying across application calls. A timeout can leave the remote outcome
 unknown. Never assume it means a purchase or refund did not happen.
 
@@ -13995,13 +14000,15 @@ def example(client: VatlyClient):
 Cancellation is only allowed while Vatly permits it; it is not a reversal of a
 completed refund. Signed refund events confirm completion, failure or cancellation.
 
-| Response field      | Meaning                                                    |
-| ------------------- | ---------------------------------------------------------- |
-| `id`, `status`      | Refund identifier and state                                |
-| `original_order_id` | Order being reversed                                       |
-| `lines`             | Refunded lines and financial details                       |
-| `testmode`          | Mode                                                       |
-| `metadata`          | The `metadata` sent on creation; `None` when none was sent |
+| Response field                               | Meaning                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------- |
+| `id`, `status`                               | Refund identifier and state                                                     |
+| `original_order_id`                          | Order being reversed                                                            |
+| `lines`                                      | Refunded lines and financial details                                            |
+| `lines[].original_order_line_id`             | The refunded order line's `id`, the `itemId` a partial refund was requested for |
+| `lines[].product_type`, `lines[].product_id` | The product of that order line; `product_id` is `None` when the line has none   |
+| `testmode`                                   | Mode                                                                            |
+| `metadata`                                   | The `metadata` sent on creation; `None` when none was sent                      |
 
 Only sales can be refunded: checkout and subscription orders. Other orders, such
 as payment-method authorizations, return `422` (`VatlyValidationError`).

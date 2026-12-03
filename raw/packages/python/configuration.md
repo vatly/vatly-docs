@@ -105,7 +105,10 @@ def example():
 </table>
 
 Retryable failures include connection/timeouts, rate limits and eligible server
-errors. Mutations receive an automatic key for internal retries; persist your own
+errors. A `503` raises `VatlyServiceUnavailableError` with `retry_after` set; with
+`code == "service_unavailable"` nothing was processed, so the SDK retries it for every
+request and you can retry the same call, with the same idempotency key, after
+`retry_after` seconds. Mutations receive an automatic key for internal retries; persist your own
 key when retrying across application calls. A timeout can leave the remote outcome
 unknown. Never assume it means a purchase or refund did not happen.
 

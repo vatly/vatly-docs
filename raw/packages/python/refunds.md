@@ -216,6 +216,50 @@ completed refund. Signed refund events confirm completion, failure or cancellati
   <tr>
     <td>
       <code>
+        lines[].original_order_line_id
+      </code>
+    </td>
+    
+    <td>
+      The refunded order line's <code>
+        id
+      </code>
+      
+      , the <code>
+        itemId
+      </code>
+      
+       a partial refund was requested for
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        lines[].product_type
+      </code>
+      
+      , <code>
+        lines[].product_id
+      </code>
+    </td>
+    
+    <td>
+      The product of that order line; <code>
+        product_id
+      </code>
+      
+       is <code>
+        None
+      </code>
+      
+       when the line has none
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
         testmode
       </code>
     </td>

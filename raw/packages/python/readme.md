@@ -45,7 +45,9 @@ async def example():
 
 Async resource methods use `await`; pagination uses `async for`. Both clients
 return Pydantic models. Python fields use snake_case; dictionary inputs use Vatly's
-camelCase wire keys. Unknown response fields are preserved.
+camelCase wire keys. Unknown response fields are preserved, and response enum fields
+are open: a value added to the API later, such as a new status, parses as a plain
+string. Request fields stay limited to the values the specification allows.
 
 ## Choose a guide
 
