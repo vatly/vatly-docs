@@ -7311,6 +7311,36 @@ components:
           description: Tax breakdown by rate being refunded
           items:
             $ref: '#/components/schemas/TaxSummaryItem'
+        originalOrderLineId:
+          type:
+            - string
+            - 'null'
+          description: |
+            ID of the line on the original order (`originalOrderId`) that this
+            refund line reverses: the `id` of that `orderline`, and the `itemId`
+            a partial refund was requested for. Set on every refund line, including
+            those created before this field existed. A refund line on a partial
+            refund carries quantity 1 and an amount, not a number of refunded units.
+          example: order_item_Jk4pQrSvWm8NjLhYbUcP
+        productType:
+          type:
+            - string
+            - 'null'
+          enum:
+            - one_off_product
+            - subscription_plan
+            - subscription
+            - billing_details_verification
+            - auth_request_product
+            - null
+          description: The `productType` of the original order line.
+          example: one_off_product
+        productId:
+          type:
+            - string
+            - 'null'
+          description: The `productId` of the original order line. Null when that line has no product.
+          example: one_off_product_Hn5xWqVfKm8RjTgYbUcP
     CreateRefundRequest:
       type: object
       description: Request body for creating a partial refund
