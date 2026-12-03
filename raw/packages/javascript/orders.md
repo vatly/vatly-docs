@@ -403,9 +403,8 @@ for await (const order of vatly.orders.listAll()) {
 
 `POST /v1/orders/{orderId}/invoice-update-link`
 
-Returns a hosted link, valid for 72 hours, where the customer can correct the
-name, company name, street, city, region and note on their invoice. The VAT
-number, postal code and country can't be changed there.
+Returns a hosted link where the customer can correct their invoice details
+(billing address, VAT number, company name).
 
 ```ts
 const link = await vatly.orders.createInvoiceUpdateLink("order_abc123");
