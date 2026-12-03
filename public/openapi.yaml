@@ -215,7 +215,7 @@ info:
     |--------|-------------|
     | 400 | Bad Request - Invalid request format |
     | 401 | Unauthorized - Missing or invalid token |
-    | 403 | Forbidden - Valid token without permission for this operation |
+    | 403 | Forbidden - Valid token without permission for this operation; a suspended account has `code: account_suspended` |
     | 404 | Not Found - Resource doesn't exist |
     | 409 | Conflict - idempotency mismatch, request still in progress, outcome unknown, or concurrent write |
     | 422 | Unprocessable Entity - Validation failed |
@@ -879,6 +879,12 @@ paths:
         a portal link for another storefront, and the request body cannot override
         `testmode`. For a merchant with multiple storefronts, each API token
         issues portal links for its own storefront.
+
+        While your account is suspended, a session opened from such a link, even one
+        issued before the suspension, is read-only: it shows invoices and
+        subscriptions but can't cancel, resume or update payment details. In live
+        mode the page offers the customer a way to sign out and sign in with their
+        own email address, which still lets them cancel or resume.
 
         Portal sessions are available only for customers that are active, not
         archived, have a usable email address, belong to the authenticated API
@@ -2107,7 +2113,8 @@ paths:
         It does not change the VAT number, postal code or country, which decide the tax charged.
 
         The link is valid for 72 hours and can be sent to the customer
-        to self-service correct their invoice.
+        to self-service correct their invoice. While your account is suspended,
+        it opens the invoice read-only.
 
         **Use cases:**
         - Customer needs to correct the name or billing address
@@ -5454,12 +5461,22 @@ components:
         Forbidden - The API key is valid but may not perform this operation.
         Common causes:
         - Attempting live operations on a merchant account without live mode
+        - The merchant account has been suspended: the body then has
+          `code: account_suspended`, for live and test keys alike
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
-          example:
-            message: Live mode is not enabled on this merchant account.
+          examples:
+            liveModeNotEnabled:
+              summary: Live key on an account without live mode
+              value:
+                message: Live mode is not enabled on this merchant account.
+            accountSuspended:
+              summary: Suspended merchant account
+              value:
+                message: This merchant account has been suspended. Contact hello@vatly.com for help.
+                code: account_suspended
     ValidationFailed:
       description: |
         Unprocessable Entity - The request was well-formed but contained validation errors.
@@ -5892,12 +5909,16 @@ components:
             Machine-readable error code, present on errors a client may want to
             handle on its own. Treat unknown values as forward-compatible
             additions. Values include:
+            - `account_suspended` (403): the merchant account behind this API
+              key has been suspended. Every request with its live and test keys
+              gets this answer until Vatly support lifts the suspension; retrying
+              does not help. The message names the support address.
             - `service_unavailable` (503): Vatly could not handle the request
               just now. It is answered before the request is processed: nothing
               was done, nothing is stored under its `Idempotency-Key`, and
               retrying the same request with the same key after `Retry-After` is
-              safe.
-          example: service_unavailable
+              safe. It never means the account was suspended.
+          example: account_suspended
         details:
           type: object
           description: |
