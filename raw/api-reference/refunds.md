@@ -574,7 +574,15 @@ The refund model contains all the information about order refunds, including the
     </td>
     
     <td>
-      Number of units being refunded.
+      Always <code>
+        1
+      </code>
+      
+       on a partial refund: the line refunds an amount (<code>
+        basePrice
+      </code>
+      
+      ), not a number of units.
     </td>
   </tr>
   
@@ -592,7 +600,7 @@ The refund model contains all the information about order refunds, including the
     </td>
     
     <td>
-      Refund amount per unit before taxes.
+      Refund amount before taxes.
     </td>
   </tr>
   
@@ -657,8 +665,116 @@ The refund model contains all the information about order refunds, including the
       .
     </td>
   </tr>
+  
+  <tr>
+    <td>
+      <code>
+        originalOrderLineId
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      The <code>
+        id
+      </code>
+      
+       of the line on the original order (<code>
+        originalOrderId
+      </code>
+      
+      ) that this refund line reverses. This is the same value you pass as <code>
+        itemId
+      </code>
+      
+       when <a href="#create-a-refund">
+        creating a refund
+      </a>
+      
+      . Set on every refund line, including those created before this field existed.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        productType
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      The <code>
+        productType
+      </code>
+      
+       of that original order line: <code>
+        one_off_product
+      </code>
+      
+      , <code>
+        subscription_plan
+      </code>
+      
+      , <code>
+        subscription
+      </code>
+      
+      , <code>
+        billing_details_verification
+      </code>
+      
+      , <code>
+        auth_request_product
+      </code>
+      
+      , or <code>
+        null
+      </code>
+      
+      .
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        productId
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      The <code>
+        productId
+      </code>
+      
+       of that original order line. <code>
+        null
+      </code>
+      
+       when that line has no product.
+    </td>
+  </tr>
 </tbody>
 </table>
+
+To find out which product a refund was for, for example to revoke access to it, read `productType` and `productId` on each refund line. They are included in `refund.*` webhooks too.
 
 ---
 
@@ -916,7 +1032,10 @@ $refund = $vatly->orders->refunds('order_Fp2kQrSvWm8NjLhYbUcP')->create([
             "currency": "EUR"
           }
         }
-      ]
+      ],
+      "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+      "productType": "subscription",
+      "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
     }
   ],
   "createdAt": "2024-01-15T10:30:00Z",
@@ -1123,7 +1242,10 @@ $refund = $vatly->orders->refunds('order_Fp2kQrSvWm8NjLhYbUcP')->full();
             "currency": "EUR"
           }
         }
-      ]
+      ],
+      "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+      "productType": "subscription",
+      "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
     }
   ],
   "createdAt": "2024-01-21T09:00:00Z",
@@ -1323,7 +1445,10 @@ $refunds = $vatly->orders->refunds('order_Fp2kQrSvWm8NjLhYbUcP')->page();
                 "currency": "EUR"
               }
             }
-          ]
+          ],
+          "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+          "productType": "subscription",
+          "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
         }
       ],
       "createdAt": "2024-01-20T14:00:00Z",
@@ -1496,7 +1621,10 @@ $refund = $vatly->orders->refunds('order_Fp2kQrSvWm8NjLhYbUcP')->get('refund_Xk9
             "currency": "EUR"
           }
         }
-      ]
+      ],
+      "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+      "productType": "subscription",
+      "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
     }
   ],
   "createdAt": "2024-01-20T14:00:00Z",

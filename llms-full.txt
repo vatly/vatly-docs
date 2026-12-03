@@ -5170,16 +5170,21 @@ The refund model contains all the information about order refunds, including the
 
 ### RefundLine Properties
 
-| Name          | Type      | Description                                                                         |
-| ------------- | --------- | ----------------------------------------------------------------------------------- |
-| `id`          | `string`  | Unique identifier for this refund line (starts with `refund_item_`).                |
-| `resource`    | `string`  | The resource type. Always `refundline`.                                             |
-| `description` | `string`  | Description of the refunded item.                                                   |
-| `quantity`    | `integer` | Number of units being refunded.                                                     |
-| `basePrice`   | `Money`   | Refund amount per unit before taxes.                                                |
-| `total`       | `Money`   | Total refund amount including taxes.                                                |
-| `subtotal`    | `Money`   | Refund subtotal before taxes.                                                       |
-| `taxes`       | `array`   | Tax breakdown by rate being refunded. Array of objects with `taxRate` and `amount`. |
+| Name                  | Type            | Description                                                                                                                                                                                                                                                                                |
+| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                  | `string`        | Unique identifier for this refund line (starts with `refund_item_`).                                                                                                                                                                                                                       |
+| `resource`            | `string`        | The resource type. Always `refundline`.                                                                                                                                                                                                                                                    |
+| `description`         | `string`        | Description of the refunded item.                                                                                                                                                                                                                                                          |
+| `quantity`            | `integer`       | Always `1` on a partial refund: the line refunds an amount (`basePrice`), not a number of units.                                                                                                                                                                                           |
+| `basePrice`           | `Money`         | Refund amount before taxes.                                                                                                                                                                                                                                                                |
+| `total`               | `Money`         | Total refund amount including taxes.                                                                                                                                                                                                                                                       |
+| `subtotal`            | `Money`         | Refund subtotal before taxes.                                                                                                                                                                                                                                                              |
+| `taxes`               | `array`         | Tax breakdown by rate being refunded. Array of objects with `taxRate` and `amount`.                                                                                                                                                                                                        |
+| `originalOrderLineId` | `string | null` | The `id` of the line on the original order (`originalOrderId`) that this refund line reverses. This is the same value you pass as `itemId` when [creating a refund](https://docs.vatly.com/#create-a-refund). Set on every refund line, including those created before this field existed. |
+| `productType`         | `string | null` | The `productType` of that original order line: `one_off_product`, `subscription_plan`, `subscription`, `billing_details_verification`, `auth_request_product`, or `null`.                                                                                                                  |
+| `productId`           | `string | null` | The `productId` of that original order line. `null` when that line has no product.                                                                                                                                                                                                         |
+
+To find out which product a refund was for, for example to revoke access to it, read `productType` and `productId` on each refund line. They are included in `refund.*` webhooks too.
 
 ---
 
@@ -5323,7 +5328,10 @@ $refund = $vatly->orders->refunds('order_Fp2kQrSvWm8NjLhYbUcP')->create([
             "currency": "EUR"
           }
         }
-      ]
+      ],
+      "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+      "productType": "subscription",
+      "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
     }
   ],
   "createdAt": "2024-01-15T10:30:00Z",
@@ -5452,7 +5460,10 @@ $refund = $vatly->orders->refunds('order_Fp2kQrSvWm8NjLhYbUcP')->full();
             "currency": "EUR"
           }
         }
-      ]
+      ],
+      "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+      "productType": "subscription",
+      "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
     }
   ],
   "createdAt": "2024-01-21T09:00:00Z",
@@ -5565,7 +5576,10 @@ $refunds = $vatly->orders->refunds('order_Fp2kQrSvWm8NjLhYbUcP')->page();
                 "currency": "EUR"
               }
             }
-          ]
+          ],
+          "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+          "productType": "subscription",
+          "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
         }
       ],
       "createdAt": "2024-01-20T14:00:00Z",
@@ -5685,7 +5699,10 @@ $refund = $vatly->orders->refunds('order_Fp2kQrSvWm8NjLhYbUcP')->get('refund_Xk9
             "currency": "EUR"
           }
         }
-      ]
+      ],
+      "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+      "productType": "subscription",
+      "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
     }
   ],
   "createdAt": "2024-01-20T14:00:00Z",
@@ -5763,7 +5780,7 @@ The refund model contains all the information about refunds, including the refun
 | `total`           | `Money`         | Total refund amount including taxes. A Money object with `value` (decimal string) and `currency` (ISO 4217 code).                                                                                                                                                                                                                                                                                    |
 | `subtotal`        | `Money`         | Refund subtotal before taxes.                                                                                                                                                                                                                                                                                                                                                                        |
 | `taxSummary`      | `array`         | Tax breakdown by rate being refunded. Each entry contains a `taxRate` object (`name`, `percentage`, `taxablePercentage`) and an `amount` Money object.                                                                                                                                                                                                                                               |
-| `lines`           | `array`         | Array of refund line items. Each line includes `id` (starts with `refund_item_`), `resource`, `description`, `quantity`, `basePrice`, `total`, `subtotal`, and `taxes`.                                                                                                                                                                                                                              |
+| `lines`           | `array`         | Array of refund line items. Each line includes `id` (starts with `refund_item_`), `resource`, `description`, `quantity`, `basePrice`, `total`, `subtotal`, `taxes`, `originalOrderLineId`, `productType`, and `productId`. See [RefundLine properties](https://docs.vatly.com/api-reference/refunds#refundline-properties).                                                                          |
 | `metadata`        | `object | null` | The `metadata` sent when the refund was created. Always present; `null` when none was sent, including for refunds created before Vatly stored refund metadata.                                                                                                                                                                                                                                       |
 | `createdAt`       | `string`        | When this refund was created (ISO 8601 format).                                                                                                                                                                                                                                                                                                                                                      |
 | `links`           | `object`        | HATEOAS links to related resources. Contains `self`, `originalOrder`, `order` (the credit note order) and `customerInvoice` (the credit note in the customer portal, `text/html`). `order` and `customerInvoice` are always present and are `null` until the refund is processed. The `customerInvoice` link is signed and expires after 72 hours; the customer can request a new one from the page. |
@@ -5862,7 +5879,10 @@ $refunds = $vatly->refunds->page();
                 "currency": "EUR"
               }
             }
-          ]
+          ],
+          "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+          "productType": "subscription",
+          "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
         }
       ],
       "links": {
@@ -5987,7 +6007,10 @@ $refund = $vatly->refunds->get('refund_Xk9pQrSvWm4NjLhYbUcP');
             "currency": "EUR"
           }
         }
-      ]
+      ],
+      "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+      "productType": "subscription",
+      "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
     }
   ],
   "links": {

@@ -316,9 +316,25 @@ The refund model contains all the information about refunds, including the refun
         subtotal
       </code>
       
-      , and <code>
+      , <code>
         taxes
       </code>
+      
+      , <code>
+        originalOrderLineId
+      </code>
+      
+      , <code>
+        productType
+      </code>
+      
+      , and <code>
+        productId
+      </code>
+      
+      . See <a href="/api-reference/refunds#refundline-properties">
+        RefundLine properties
+      </a>
       
       .
     </td>
@@ -587,7 +603,10 @@ $refunds = $vatly->refunds->page();
                 "currency": "EUR"
               }
             }
-          ]
+          ],
+          "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+          "productType": "subscription",
+          "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
         }
       ],
       "links": {
@@ -748,7 +767,10 @@ $refund = $vatly->refunds->get('refund_Xk9pQrSvWm4NjLhYbUcP');
             "currency": "EUR"
           }
         }
-      ]
+      ],
+      "originalOrderLineId": "order_item_Jk4pQrSvWm8NjLhYbUcP",
+      "productType": "subscription",
+      "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
     }
   ],
   "links": {
