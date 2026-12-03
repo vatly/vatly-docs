@@ -442,6 +442,32 @@ Every non-2xx response maps to a typed error extending `VatlyError`.
   <tr>
     <td>
       <code>
+        VatlyServiceUnavailableError
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        503
+      </code>
+    </td>
+    
+    <td>
+      Temporarily unavailable, before processing; exposes <code>
+        .retryAfter
+      </code>
+      
+       (seconds). Extends <code>
+        VatlyApiError
+      </code>
+      
+      .
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
         VatlyApiError
       </code>
     </td>
@@ -477,7 +503,8 @@ Every non-2xx response maps to a typed error extending `VatlyError`.
 </tbody>
 </table>
 
-Errors include the request method and URL. Resource and list methods also raise
+Errors include the request method and URL, and `.code` when the body has one,
+such as `service_unavailable`. More codes may be added. Resource and list methods also raise
 `VatlyApiError` for malformed JSON, empty bodies, unexpected 204 responses, or
 JSON `null`. Documented no-content operations accept empty success responses;
 other resource fields are not runtime schema-validated.

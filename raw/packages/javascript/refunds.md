@@ -275,6 +275,11 @@ Only sales (checkout and subscription orders) can be refunded. For any other
 order, such as a payment-method authorization, the API returns `422` with
 `details.orderType` naming the order's type.
 
+Each refund line has `originalOrderLineId`, the `id` of the order line it
+refunds (the `itemId` you sent), and that line's `productType` and `productId`,
+so you can tell which product a partial refund was for. Older refunds have them
+too. `productType` may gain values, so handle an unknown one.
+
 Listen for the `refund.completed` / `refund.failed` / `refund.canceled` webhooks
 to reconcile your local records — the webhook payload carries the full tax
 breakdown, so no follow-up call is needed.
