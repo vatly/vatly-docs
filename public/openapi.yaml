@@ -215,13 +215,13 @@ info:
     |--------|-------------|
     | 400 | Bad Request - Invalid request format |
     | 401 | Unauthorized - Missing or invalid token |
-    | 403 | Forbidden - Valid token without permission for this operation; a suspended account has `code: account_suspended` |
+    | 403 | Forbidden - Valid token without permission for this operation |
     | 404 | Not Found - Resource doesn't exist |
     | 409 | Conflict - idempotency mismatch, request still in progress, outcome unknown, or concurrent write |
     | 422 | Unprocessable Entity - Validation failed |
     | 429 | Too Many Requests - Rate limit exceeded |
     | 500 | Internal Server Error - a change the request made may already have taken effect; a write sent with an `Idempotency-Key` that was recorded replays this answer for that key, so check the resource before retrying with a new key |
-    | 503 | Service Unavailable - temporarily unavailable, with `Retry-After`: checkout creation is paused, or Vatly couldn't check the account's status (`code: service_unavailable`); answered before processing, so a retry with the same `Idempotency-Key` is safe |
+    | 503 | Service Unavailable - temporarily unavailable, with `Retry-After`: checkout creation is paused, or Vatly couldn't handle the request just now (`code: service_unavailable`); answered before processing, so a retry with the same `Idempotency-Key` is safe |
   contact:
     name: Vatly Support
     url: https://vatly.com
@@ -495,8 +495,8 @@ paths:
             started keep working; starting a new payment on an existing unpaid
             hosted checkout is paused too until creation resumes.
 
-            A `503` with `code: service_unavailable` means Vatly could not check
-            the merchant account's status just now. It is also answered before
+            A `503` with `code: service_unavailable` means Vatly could not handle
+            the request just now. It is also answered before
             the request is processed: nothing was created or stored under the
             `Idempotency-Key`, and the same retry after `Retry-After` is safe.
           headers:
@@ -879,12 +879,6 @@ paths:
         a portal link for another storefront, and the request body cannot override
         `testmode`. For a merchant with multiple storefronts, each API token
         issues portal links for its own storefront.
-
-        While your account is suspended, a session opened from such a link, even one
-        issued before the suspension, is read-only: it shows invoices and
-        subscriptions but can't cancel, resume or update payment details. In live
-        mode the page offers the customer a way to sign out and sign in with their
-        own email address, which still lets them cancel or resume.
 
         Portal sessions are available only for customers that are active, not
         archived, have a usable email address, belong to the authenticated API
@@ -2113,8 +2107,7 @@ paths:
         It does not change the VAT number, postal code or country, which decide the tax charged.
 
         The link is valid for 72 hours and can be sent to the customer
-        to self-service correct their invoice. While your account is suspended,
-        it opens the invoice read-only.
+        to self-service correct their invoice.
 
         **Use cases:**
         - Customer needs to correct the name or billing address
@@ -5420,10 +5413,10 @@ components:
         - `429` Too Many Requests — rate limit exceeded; the `Retry-After`
           header gives the number of seconds to wait before retrying
         - `503` Service Unavailable with `code: service_unavailable` — Vatly
-          could not check the merchant account's status. Answered before the
-          request is processed, so nothing was done and nothing was stored
-          under its `Idempotency-Key`: retry the same request, with the same
-          key, after `Retry-After` seconds
+          could not handle the request just now. Answered before the request
+          is processed, so nothing was done and nothing was stored under its
+          `Idempotency-Key`: retry the same request, with the same key, after
+          `Retry-After` seconds
         - `500` Internal Server Error — an unexpected error occurred. A change
           the request made may already have taken effect. A write sent with an
           `Idempotency-Key` that was recorded replays this answer for that key
@@ -5461,22 +5454,12 @@ components:
         Forbidden - The API key is valid but may not perform this operation.
         Common causes:
         - Attempting live operations on a merchant account without live mode
-        - The merchant account has been suspended: the body then has
-          `code: account_suspended`, for live and test keys alike
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
-          examples:
-            liveModeNotEnabled:
-              summary: Live key on an account without live mode
-              value:
-                message: Live mode is not enabled on this merchant account.
-            accountSuspended:
-              summary: Suspended merchant account
-              value:
-                message: This merchant account has been suspended. Contact hello@vatly.com for help.
-                code: account_suspended
+          example:
+            message: Live mode is not enabled on this merchant account.
     ValidationFailed:
       description: |
         Unprocessable Entity - The request was well-formed but contained validation errors.
@@ -5908,18 +5891,13 @@ components:
           description: |
             Machine-readable error code, present on errors a client may want to
             handle on its own. Treat unknown values as forward-compatible
-            additions. Current values:
-            - `account_suspended` (403): the merchant account behind this API
-              key has been suspended. Every request with its live and test keys
-              gets this answer until Vatly support lifts the suspension; retrying
-              does not help. The message names the support address.
-            - `service_unavailable` (503): Vatly could not check the merchant
-              account's status just now. It is answered before the request is
-              processed: nothing was done, nothing is stored under its
-              `Idempotency-Key`, and retrying the same request with the same key
-              after `Retry-After` is safe. It never means the account was
-              suspended.
-          example: account_suspended
+            additions. Values include:
+            - `service_unavailable` (503): Vatly could not handle the request
+              just now. It is answered before the request is processed: nothing
+              was done, nothing is stored under its `Idempotency-Key`, and
+              retrying the same request with the same key after `Retry-After` is
+              safe.
+          example: service_unavailable
         details:
           type: object
           description: |
