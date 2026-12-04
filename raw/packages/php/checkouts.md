@@ -215,12 +215,16 @@ Below you'll find all properties for the Vatly Checkout resource.
     
     <td>
       <code>
-        array
+        array | null
       </code>
     </td>
     
     <td>
-      Your custom metadata.
+      Your custom metadata, string values keyed by string. <code>
+        null
+      </code>
+      
+       when none was set.
     </td>
   </tr>
   

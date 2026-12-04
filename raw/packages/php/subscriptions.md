@@ -337,12 +337,16 @@ Below you'll find all properties for the Vatly Subscription resource.
     
     <td>
       <code>
-        string
+        string | null
       </code>
     </td>
     
     <td>
-      When the subscription started (ISO 8601).
+      When the subscription started (ISO 8601), or <code>
+        null
+      </code>
+      
+       while it has not started yet.
     </td>
   </tr>
   

@@ -311,7 +311,7 @@ Below you'll find all properties for the Vatly Subscription Plan resource.
     
     <td>
       <code>
-        object | null
+        PendingSubscriptionPlanUpdate | null
       </code>
     </td>
     
@@ -320,7 +320,11 @@ Below you'll find all properties for the Vatly Subscription Plan resource.
         null
       </code>
       
-       when there is none. Only the fields that differ from the live plan are present.
+       when there is none. A field that is not changing is <code>
+        null
+      </code>
+      
+      .
     </td>
   </tr>
   

@@ -6718,7 +6718,7 @@ Every request's `User-Agent` starts with `vatly/vatly-api-php/<version>`, follow
 
 ```php
 $vatly->addVersionString('acme/vatly-shop-plugin/1.4.0');
-// User-Agent: vatly/vatly-api-php/0.1.0-alpha.43 PHP/8.4.1 curl/8.5.0 acme/vatly-shop-plugin/1.4.0
+// User-Agent: vatly/vatly-api-php/0.1.0-alpha.44 PHP/8.4.1 curl/8.5.0 acme/vatly-shop-plugin/1.4.0
 ```
 
 ## Error handling
@@ -6777,11 +6777,15 @@ try {
 From v1.0.0, this package follows [semantic versioning](https://semver.org){rel="&#x22;nofollow&#x22;"}: a minor or patch release does not break code that uses its public API. These are not part of that API:
 
 - Anything marked `@internal`, such as `ResourceFactory`, the webhook event constructors (build events with `WebhookEventFactory`), and `FakeIdempotencyKeyGenerator`.
-- Extending the SDK's classes. Subclassing them is not covered by semver; only these interfaces are meant to be implemented: `HttpClientInterface`, `HttpClientFactoryInterface` and `IdempotencyKeyGeneratorContract`.
+- Extending the SDK's classes. Subclassing them is not covered by semver; only these interfaces are meant to be implemented: `HttpClientInterface`, `DebuggableHttpClientInterface`, `HttpClientFactoryInterface` and `IdempotencyKeyGeneratorContract`. The SDK may add methods to its other interfaces, such as `WebhookEventInterface`, in a minor release.
+
+Resources only set the properties they declare. A field the API adds before the SDK types it is not set on the resource; read it from `getRawPayload()`, which returns the JSON exactly as the API sent it. When a later 1.x release types that field, it adds a property, and `getRawPayload()` stays the same.
+
+A webhook event the SDK doesn't type yet arrives as `UnsupportedWebhookReceived`, and a later 1.x release may give it its own class. To handle such an event, match on `WebhookEventInterface` and `getEventName()`, not on `UnsupportedWebhookReceived`; see [Webhooks](https://docs.vatly.com/packages/php/webhooks#events-the-sdk-does-not-type-yet).
 
 ## Requirements
 
-- PHP 8.0+
+- PHP 8.1+
 - cURL extension
 - JSON extension
 
@@ -6796,16 +6800,16 @@ Below you'll find all properties for the Vatly Customer resource.
 
 ### Properties
 
-| Name        | Type            | Description                                          |
-| ----------- | --------------- | ---------------------------------------------------- |
-| `id`        | `string`        | Unique identifier for the customer (`customer_...`). |
-| `resource`  | `string`        | Always `customer`.                                   |
-| `email`     | `string`        | Customer's email address.                            |
-| `name`      | `string | null` | Customer's name.                                     |
-| `testmode`  | `bool`          | Whether this is a test customer.                     |
-| `metadata`  | `array`         | Your custom metadata.                                |
-| `createdAt` | `string`        | Creation timestamp (ISO 8601).                       |
-| `links`     | `CustomerLinks` | Link to this customer.                               |
+| Name        | Type            | Description                                                                    |
+| ----------- | --------------- | ------------------------------------------------------------------------------ |
+| `id`        | `string`        | Unique identifier for the customer (`customer_...`).                           |
+| `resource`  | `string`        | Always `customer`.                                                             |
+| `email`     | `string`        | Customer's email address.                                                      |
+| `name`      | `string | null` | Customer's name.                                                               |
+| `testmode`  | `bool`          | Whether this is a test customer.                                               |
+| `metadata`  | `array | null`  | Your custom metadata, string values keyed by string. `null` when none was set. |
+| `createdAt` | `string`        | Creation timestamp (ISO 8601).                                                 |
+| `links`     | `CustomerLinks` | Link to this customer.                                                         |
 
 ---
 
@@ -7020,7 +7024,7 @@ Below you'll find all properties for the Vatly Checkout resource.
 | `testmode`            | `bool`          | Whether this is a test checkout.                                                                                                                                                                                                                                                                                         |
 | `redirectUrlSuccess`  | `string`        | Success redirect URL.                                                                                                                                                                                                                                                                                                    |
 | `redirectUrlCanceled` | `string`        | Cancel redirect URL.                                                                                                                                                                                                                                                                                                     |
-| `metadata`            | `array`         | Your custom metadata.                                                                                                                                                                                                                                                                                                    |
+| `metadata`            | `array | null`  | Your custom metadata, string values keyed by string. `null` when none was set.                                                                                                                                                                                                                                           |
 | `locale`              | `string | null` | The language the hosted checkout is presented in (`en`, `de`, `fr`, `nl`, `es`, `it`, `pt`, `pl`, `cs`, `ca`, `da`, `el`, `fi`, `hu`, `is`, `lt`, `lv`, `nb`, `sk`, `sl`, `sv`, `tr`), echoed back as the folded language. `null` means none was specified and the checkout picks a language from the shopper's browser. |
 | `expiresAt`           | `string | null` | Expiration timestamp (ISO 8601).                                                                                                                                                                                                                                                                                         |
 | `createdAt`           | `string`        | Creation timestamp (ISO 8601).                                                                                                                                                                                                                                                                                           |
@@ -7259,7 +7263,7 @@ Below you'll find all properties for the Vatly Subscription resource.
 | `intervalCount`      | `int`                                | Number of interval units between billing cycles.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `status`             | `string`                             | The subscription status (see [Subscription statuses](https://docs.vatly.com/#subscription-statuses)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `cancellationReason` | `string | null`                      | Why the subscription was canceled — `payment_failure` (recovery exhausted after failed renewals), `merchant_request`, or `customer_request` (self-service portal) — or `null` unless a cancellation has been requested. See `Vatly\API\Types\CancellationReason`.                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `startedAt`          | `string`                             | When the subscription started (ISO 8601).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `startedAt`          | `string | null`                      | When the subscription started (ISO 8601), or `null` while it has not started yet.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `endedAt`            | `string | null`                      | When the subscription ended (ISO 8601).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `canceledAt`         | `string | null`                      | When the subscription was canceled (ISO 8601).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `renewedAt`          | `string | null`                      | When the subscription was last renewed (ISO 8601).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -7467,22 +7471,22 @@ Below you'll find all properties for the Vatly Subscription Plan resource.
 
 ### Properties
 
-| Name             | Type            | Description                                                                                                                                                      |
-| ---------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | `string`        | Unique identifier for the plan (`subscription_plan_...`).                                                                                                        |
-| `name`           | `string`        | Display name of the plan.                                                                                                                                        |
-| `description`    | `string | null` | Description of the plan.                                                                                                                                         |
-| `basePrice`      | `Money`         | Price per interval as a `Money` object — read `->value` (decimal string) and `->currency` (ISO 4217 code).                                                       |
-| `taxBehavior`    | `string`        | Whether `basePrice` is tax-`exclusive` (B2B) or tax-`inclusive` (B2C). Immutable after creation. See `Vatly\API\Types\TaxBehavior`.                              |
-| `interval`       | `string`        | Billing interval: `month` or `year`. Plans created before that restriction can still show `day` or `week`.                                                       |
-| `intervalCount`  | `integer`       | Number of intervals between billings. Always `1` for new plans; older plans can show another value.                                                              |
-| `productType`    | `string`        | Tax classification. Always `saas` for plans.                                                                                                                     |
-| `testmode`       | `bool`          | Whether this is a test plan.                                                                                                                                     |
-| `status`         | `string`        | The status: `active` (subscribable), `pending` (awaiting approval), or `rejected`.                                                                               |
-| `archivedAt`     | `string | null` | When the plan was archived (ISO 8601), or `null` while it is open to new business. Use `$plan->isArchived()` for a boolean.                                      |
-| `pendingUpdates` | `object | null` | The changes that will take effect once a submitted update is approved, or `null` when there is none. Only the fields that differ from the live plan are present. |
-| `updateStatus`   | `string | null` | Lifecycle of a pending update: `pending`, `reviewing`, or `null`. See `Vatly\API\Types\UpdateStatus`.                                                            |
-| `createdAt`      | `string`        | Creation timestamp (ISO 8601).                                                                                                                                   |
+| Name             | Type                                   | Description                                                                                                                                  |
+| ---------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `string`                               | Unique identifier for the plan (`subscription_plan_...`).                                                                                    |
+| `name`           | `string`                               | Display name of the plan.                                                                                                                    |
+| `description`    | `string | null`                        | Description of the plan.                                                                                                                     |
+| `basePrice`      | `Money`                                | Price per interval as a `Money` object — read `->value` (decimal string) and `->currency` (ISO 4217 code).                                   |
+| `taxBehavior`    | `string`                               | Whether `basePrice` is tax-`exclusive` (B2B) or tax-`inclusive` (B2C). Immutable after creation. See `Vatly\API\Types\TaxBehavior`.          |
+| `interval`       | `string`                               | Billing interval: `month` or `year`. Plans created before that restriction can still show `day` or `week`.                                   |
+| `intervalCount`  | `integer`                              | Number of intervals between billings. Always `1` for new plans; older plans can show another value.                                          |
+| `productType`    | `string`                               | Tax classification. Always `saas` for plans.                                                                                                 |
+| `testmode`       | `bool`                                 | Whether this is a test plan.                                                                                                                 |
+| `status`         | `string`                               | The status: `active` (subscribable), `pending` (awaiting approval), or `rejected`.                                                           |
+| `archivedAt`     | `string | null`                        | When the plan was archived (ISO 8601), or `null` while it is open to new business. Use `$plan->isArchived()` for a boolean.                  |
+| `pendingUpdates` | `PendingSubscriptionPlanUpdate | null` | The changes that will take effect once a submitted update is approved, or `null` when there is none. A field that is not changing is `null`. |
+| `updateStatus`   | `string | null`                        | Lifecycle of a pending update: `pending`, `reviewing`, or `null`. See `Vatly\API\Types\UpdateStatus`.                                        |
+| `createdAt`      | `string`                               | Creation timestamp (ISO 8601).                                                                                                               |
 
 ---
 
@@ -7674,7 +7678,7 @@ Below you'll find all properties for the Vatly Order resource.
 | `paymentMethod`      | `string | null`        | The payment method used, for example `ideal` or `creditcard`.                                                                                                                                                                                                  |
 | `invoiceNumber`      | `string | null`        | The invoice number, assigned after payment.                                                                                                                                                                                                                    |
 | `testmode`           | `bool`                 | Whether this is a test order.                                                                                                                                                                                                                                  |
-| `metadata`           | `array`                | Your custom metadata.                                                                                                                                                                                                                                          |
+| `metadata`           | `array | null`         | Your custom metadata, string values keyed by string. `null` when none was set.                                                                                                                                                                                 |
 | `createdAt`          | `string`               | Creation timestamp (ISO 8601).                                                                                                                                                                                                                                 |
 | `links`              | `OrderLinks`           | Links to this order, the customer (`null` for orders with no associated customer) and the customer invoice. The `customerInvoice` URL is signed and expires after 72 hours (the customer then sees a page to request a new link).                              |
 
@@ -7812,20 +7816,20 @@ Below you'll find all properties for the Vatly One-Off Product resource.
 
 ### Properties
 
-| Name             | Type            | Description                                                                                                                                                                            |
-| ---------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | `string`        | Unique identifier for the product (`one_off_product_...`).                                                                                                                             |
-| `name`           | `string`        | Display name of the product.                                                                                                                                                           |
-| `description`    | `string | null` | Description of the product.                                                                                                                                                            |
-| `basePrice`      | `Money`         | The price as a `Money` object — read `->value` (decimal string) and `->currency` (ISO 4217 code).                                                                                      |
-| `taxBehavior`    | `string`        | Whether `basePrice` is tax-`exclusive` (B2B; tax added at checkout) or tax-`inclusive` (B2C; price already includes tax). Immutable after creation. See `Vatly\API\Types\TaxBehavior`. |
-| `productType`    | `string`        | Tax classification: `saas`, `ebook`, `digital_download`, `online_course` or `audiobook`.                                                                                               |
-| `testmode`       | `bool`          | Whether this is a test product.                                                                                                                                                        |
-| `status`         | `string`        | The status: `active` (purchasable), `pending` (awaiting approval), or `rejected`.                                                                                                      |
-| `archivedAt`     | `string | null` | When the product was archived (ISO 8601), or `null` while it is on sale. Use `$product->isArchived()` for a boolean.                                                                   |
-| `pendingUpdates` | `object | null` | The changes that will take effect once a submitted update is approved, or `null` when there is none. Only the fields that differ from the live product are present.                    |
-| `updateStatus`   | `string | null` | Lifecycle of a pending update: `pending`, `reviewing`, or `null`. See `Vatly\API\Types\UpdateStatus`.                                                                                  |
-| `createdAt`      | `string`        | Creation timestamp (ISO 8601).                                                                                                                                                         |
+| Name             | Type                                | Description                                                                                                                                                                            |
+| ---------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `string`                            | Unique identifier for the product (`one_off_product_...`).                                                                                                                             |
+| `name`           | `string`                            | Display name of the product.                                                                                                                                                           |
+| `description`    | `string | null`                     | Description of the product.                                                                                                                                                            |
+| `basePrice`      | `Money`                             | The price as a `Money` object — read `->value` (decimal string) and `->currency` (ISO 4217 code).                                                                                      |
+| `taxBehavior`    | `string`                            | Whether `basePrice` is tax-`exclusive` (B2B; tax added at checkout) or tax-`inclusive` (B2C; price already includes tax). Immutable after creation. See `Vatly\API\Types\TaxBehavior`. |
+| `productType`    | `string`                            | Tax classification: `saas`, `ebook`, `digital_download`, `online_course` or `audiobook`.                                                                                               |
+| `testmode`       | `bool`                              | Whether this is a test product.                                                                                                                                                        |
+| `status`         | `string`                            | The status: `active` (purchasable), `pending` (awaiting approval), or `rejected`.                                                                                                      |
+| `archivedAt`     | `string | null`                     | When the product was archived (ISO 8601), or `null` while it is on sale. Use `$product->isArchived()` for a boolean.                                                                   |
+| `pendingUpdates` | `PendingOneOffProductUpdate | null` | The changes that will take effect once a submitted update is approved, or `null` when there is none. A field that is not changing is `null`.                                           |
+| `updateStatus`   | `string | null`                     | Lifecycle of a pending update: `pending`, `reviewing`, or `null`. See `Vatly\API\Types\UpdateStatus`.                                                                                  |
+| `createdAt`      | `string`                            | Creation timestamp (ISO 8601).                                                                                                                                                         |
 
 ---
 
@@ -8000,7 +8004,7 @@ Below you'll find all properties for the Vatly Refund resource.
 | `taxSummary`      | `TaxSummaryCollection` | Tax breakdown by rate.                                                                                                                                                                                                                                                                                                                |
 | `lines`           | `array`                | The refund lines. Use `$refund->lines()` for a collection of `RefundLine` objects.                                                                                                                                                                                                                                                    |
 | `testmode`        | `bool`                 | Whether this is a test refund.                                                                                                                                                                                                                                                                                                        |
-| `metadata`        | `object | null`        | The `metadata` sent when the refund was created, read as `$refund->metadata->ticketId`. `null` when none was sent, including refunds created before Vatly stored refund metadata.                                                                                                                                                     |
+| `metadata`        | `array | null`         | The `metadata` sent when the refund was created, read as `$refund->metadata['ticketId']`. `null` when none was sent, including refunds created before Vatly stored refund metadata.                                                                                                                                                   |
 | `createdAt`       | `string`               | Creation timestamp (ISO 8601).                                                                                                                                                                                                                                                                                                        |
 | `links`           | `RefundLinks`          | Links to this refund, the original order, the credit note order (`null` until there is one) and `customerInvoice`, the customer-portal page of the refund's credit note (`null` until the refund is processed). The `customerInvoice` URL is signed and expires after 72 hours (the customer then sees a page to request a new link). |
 
@@ -8067,7 +8071,7 @@ $refund = $vatly->orderRefunds->createForOrderId('order_abc123', [
 
 echo $refund->id;
 echo $refund->status;
-echo $refund->metadata->ticketId; // 'SUPPORT-12345'
+echo $refund->metadata['ticketId']; // 'SUPPORT-12345'
 ```
 
 ---
@@ -8466,7 +8470,7 @@ Webhooks are refused until a secret is configured: `Webhook::parse()` throws `Va
 
 ### Typed event DTOs
 
-`Webhook::parse()` returns the raw, generic [`WebhookPayload`](https://github.com/Vatly/vatly-api-php/blob/main/src/API/Webhooks/WebhookPayload.php){rel="&#x22;nofollow&#x22;"}. For consumers that prefer a strongly-typed, per-event object, this package also owns immutable event DTOs under [`Vatly\API\Webhooks\Events`](https://github.com/Vatly/vatly-api-php/blob/main/src/API/Webhooks/Events){rel="&#x22;nofollow&#x22;"}. Each DTO:
+`Webhook::parse()` returns the raw, generic [`WebhookPayload`](https://github.com/Vatly/vatly-api-php/blob/main/src/API/Webhooks/WebhookPayload.php){rel="&#x22;nofollow&#x22;"}. For consumers that prefer a strongly-typed, per-event object, this package also owns event DTOs with `readonly` properties under [`Vatly\API\Webhooks\Events`](https://github.com/Vatly/vatly-api-php/blob/main/src/API/Webhooks/Events){rel="&#x22;nofollow&#x22;"}. Read-only is shallow: you cannot reassign a property or change an array it holds, but an object it holds, such as a collection or API resource, can still be changed. Each DTO:
 
 - exposes a `VATLY_EVENT_NAME` constant (a [`WebhookEventName`](https://github.com/Vatly/vatly-api-php/blob/main/src/API/Types/WebhookEventName.php){rel="&#x22;nofollow&#x22;"} value) for matching;
 - carries `from*()` factory methods — `fromApiOrder()`, `fromApiRefund()`, `fromApiChargeback()`, `fromApiSubscription()` to build from an enriched API resource, and/or `fromWebhook(WebhookReceived $webhook)` to build from the raw payload;
@@ -8493,6 +8497,18 @@ $event->testmode;          // bool — test (true) vs live (false), mirrored fro
 Every business event (order/subscription/refund/chargeback/checkout) carries `testmode`, sourced from the enriched resource (`$resource->testmode`) or the webhook envelope (`$webhook->testmode`). Persist it alongside the record so test and live data stay segregated and the matching API key can be selected per record.
 
 These DTOs are the canonical, framework-agnostic event shapes that higher-level integrations (e.g. `vatly-fluent-php`) build on. The line-item DTO lives at [`Vatly\API\Types\OrderLineData`](https://github.com/Vatly/vatly-api-php/blob/main/src/API/Types/OrderLineData.php){rel="&#x22;nofollow&#x22;"}; its `basePrice`/`total`/`subtotal` are `Money` too.
+
+### Events the SDK does not type yet
+
+Every event `WebhookEventFactory` returns implements `WebhookEventInterface`, with `getEventName()` and `getRawPayload()` (the webhook as Vatly sent it, with the resource under `object`). An event this version of the SDK has no class for arrives as `UnsupportedWebhookReceived`. Match it on the interface and its name, so your handler keeps running when a later release adds a class for it:
+
+```php
+use Vatly\API\Webhooks\WebhookEventInterface;
+
+if ($event instanceof WebhookEventInterface && $event->getEventName() === 'refund.created') {
+    $refund = $event->getRawPayload()['object'];
+}
+```
 
 The full set of incoming webhook payloads is also described in the [webhooks OpenAPI spec](https://docs.vatly.com/openapi.yaml){rel="&#x22;nofollow&#x22;"} under the top-level `webhooks:` section — one entry per `WebhookEventName`, each referencing the `WebhookDelivery` envelope.
 

@@ -271,7 +271,7 @@ Below you'll find all properties for the Vatly One-Off Product resource.
     
     <td>
       <code>
-        object | null
+        PendingOneOffProductUpdate | null
       </code>
     </td>
     
@@ -280,7 +280,11 @@ Below you'll find all properties for the Vatly One-Off Product resource.
         null
       </code>
       
-       when there is none. Only the fields that differ from the live product are present.
+       when there is none. A field that is not changing is <code>
+        null
+      </code>
+      
+      .
     </td>
   </tr>
   

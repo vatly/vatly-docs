@@ -259,7 +259,7 @@ Below you'll find all properties for the Vatly Refund resource.
     
     <td>
       <code>
-        object | null
+        array | null
       </code>
     </td>
     
@@ -269,7 +269,7 @@ Below you'll find all properties for the Vatly Refund resource.
       </code>
       
        sent when the refund was created, read as <code>
-        $refund->metadata->ticketId
+        $refund->metadata['ticketId']
       </code>
       
       . <code>
@@ -686,7 +686,7 @@ $refund = $vatly->orderRefunds->createForOrderId('order_abc123', [
 
 echo $refund->id;
 echo $refund->status;
-echo $refund->metadata->ticketId; // 'SUPPORT-12345'
+echo $refund->metadata['ticketId']; // 'SUPPORT-12345'
 ```
 
 ---
