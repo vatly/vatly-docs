@@ -14,6 +14,9 @@ export const packageNavigation = {
   django: { title: 'Django', order: ['readme', 'installation', 'configuration', 'billablemodels', 'checkout', 'billing', 'customerportal', 'webhooks', 'admin', 'testing', 'development'] },
   fluentcart: { title: 'FluentCart', order: ['readme', 'merchant-of-record'] },
   pmpro: { title: 'Paid Memberships Pro', order: ['readme'] },
+  rust: { title: 'Rust SDK', order: ['readme'] },
+  'fluent-rust': { title: 'Rust Fluent', order: ['readme'] },
+  'laravel-rust': { title: 'Laravel for Rust', order: ['readme'] },
 }
 
 const labels = {

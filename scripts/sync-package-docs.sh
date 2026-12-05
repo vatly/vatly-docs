@@ -13,6 +13,9 @@ node scripts/transform-js-docs.mjs tmp/fluent-python-repo/docs content/3.package
 node scripts/transform-js-docs.mjs tmp/django-repo/docs content/3.packages/8.django vatly/vatly-django
 node scripts/transform-js-docs.mjs tmp/fluentcart-repo/docs content/3.packages/10.fluentcart vatly/vatly-fluentcart-wp
 node scripts/transform-js-docs.mjs tmp/pmpro-repo/docs content/3.packages/11.pmpro vatly/vatly-pmpro
+node scripts/transform-js-docs.mjs tmp/rust-repo/docs/vatly-api content/3.packages/12.rust vatly/vatly-rust
+node scripts/transform-js-docs.mjs tmp/rust-repo/docs/vatly-fluent content/3.packages/13.fluent-rust vatly/vatly-rust
+node scripts/transform-js-docs.mjs tmp/rust-repo/docs/vatly-laravel-rust content/3.packages/14.laravel-rust vatly/vatly-rust
 if [[ "${SYNC_BETTER_AUTH_DOCS:-}" == true ]]; then
   node scripts/transform-js-docs.mjs tmp/better-auth-repo/docs content/3.packages/9.better-auth vatly/vatly-better-auth-js
 fi
