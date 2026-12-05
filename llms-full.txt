@@ -9095,7 +9095,7 @@ Every request's `User-Agent` names each package involved, with its version: the 
 
 ```php
 $vatly->getApiClient()->addVersionString('acme/vatly-shop-plugin/1.4.0');
-// User-Agent: vatly/vatly-api-php/0.1.0-alpha.43 PHP/8.4.1 curl/8.14.1 vatly/vatly-fluent-php/0.8.0-alpha.40 acme/vatly-shop-plugin/1.4.0
+// User-Agent: vatly/vatly-api-php/0.1.0-alpha.45 PHP/8.4.1 curl/8.14.1 vatly/vatly-fluent-php/0.8.0-alpha.41 acme/vatly-shop-plugin/1.4.0
 ```
 
 ## Add storage only when you need it
@@ -9190,7 +9190,7 @@ Enforce unique Vatly IDs in storage and binding uniqueness in both directions. A
 
 ## Apply partial updates correctly
 
-`Store*Data` and `Update*Data` carry local persistence data. Amounts are integer cents with a separate currency. SDK resources and money-bearing webhook events use `Money` objects instead; use `toCents()` at your own persistence boundary.
+`Store*Data` and `Update*Data` carry local persistence data. Amounts are integers in the currency's minor unit (cents for EUR and USD, yen for JPY, fils for BHD) with a separate currency. SDK resources and money-bearing webhook events use `Money` objects instead; use `toMinorUnits()` at your own persistence boundary; `toCents()` throws for a currency without 2 decimals.
 
 In updates, `null` normally means leave the stored value alone. Subscription updates have explicit `clearEndsAt` and `clearMandate` flags. A non-null mandate replaces both its method and masked identifier; do not keep an old card's last four digits when a new mandate has no identifier.
 
@@ -9452,7 +9452,7 @@ $chargebacks = $order->chargebacks();
 $lines = $order->lines();
 ```
 
-Reversal amounts are net of tax, in integer cents. They come from the live API, not a sum of your local records. The handle fetches the API order once and shares that snapshot with invoice and reversal helpers. Build a new handle when you need a fresh snapshot.
+Reversal amounts are net of tax, in integer minor units of the order currency (cents for EUR and USD, yen for JPY, fils for BHD). They come from the live API, not a sum of your local records. The handle fetches the API order once and shares that snapshot with invoice and reversal helpers. Build a new handle when you need a fresh snapshot.
 
 The order remains `paid` after a reversal; do not invent a refunded order status. Your application decides what a refund or dispute means for access.
 
@@ -9644,9 +9644,9 @@ Refund and chargeback events still dispatch when their optional repositories are
 
 ## Money and snapshots
 
-Typed event classes are owned by `vatly-api-php` in `Vatly\API\Webhooks\Events`. Money-bearing events use `Money`, not integer amounts. For paid orders and refunds, read currency from `total->currency`; use `total->toCents()` for local integer cents. Chargeback amounts are nullable at the event contract level and retain a separate currency field.
+Typed event classes are owned by `vatly-api-php` in `Vatly\API\Webhooks\Events`. Money-bearing events use `Money`, not integer amounts. For paid orders and refunds, read currency from `total->currency`; use `total->toMinorUnits()` for a local integer amount in the currency's minor unit. Chargeback amounts are nullable at the event contract level and retain a separate currency field.
 
-Fluent builds events from the signed resource snapshot without a follow-up GET. Its reactions flatten money to integer cents in persistence DTOs. They do not save subscription prices or build entitlement policy for you. Reversal totals are read live through the [order handle](https://docs.vatly.com/packages/fluent-php/orders), not synthesized into order statuses.
+Fluent builds events from the signed resource snapshot without a follow-up GET. Its reactions flatten money to integer minor units (cents for EUR and USD, yen for JPY, fils for BHD) in persistence DTOs. They do not save subscription prices or build entitlement policy for you. Reversal totals are read live through the [order handle](https://docs.vatly.com/packages/fluent-php/orders), not synthesized into order statuses.
 
 See [Host tables](https://docs.vatly.com/packages/fluent-php/host-owns-its-tables) for routing initial payments and renewals, and the [API reference](https://docs.vatly.com/api-reference){rel="&#x22;nofollow&#x22;"} for complete payload fields.
 
