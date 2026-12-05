@@ -148,7 +148,11 @@ snapshots with the API.
     </td>
     
     <td>
-      Create or update an order using the signed status; a newly stored paid order emits <code>
+      Create or update an order using the signed status, with order and line <code>
+        discounts
+      </code>
+      
+       stored as empty lists when the delivery omits them; a newly stored paid order emits <code>
         local.order_created
       </code>
       

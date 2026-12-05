@@ -44,7 +44,7 @@ In production, let that callback write outbox jobs on the same transaction as yo
     </td>
     
     <td>
-      Find by Vatly ID; store a new order or update the existing one. New store data includes lines.
+      Find by Vatly ID; store a new order or update the existing one. New store data includes lines and discounts.
     </td>
   </tr>
   
@@ -64,7 +64,7 @@ In production, let that callback write outbox jobs on the same transaction as yo
         failed
       </code>
       
-       order status. New store data includes lines, so a renewal paid on retry keeps its lines.
+       order status. New store data includes lines and discounts, so an order paid on retry keeps them.
     </td>
   </tr>
   

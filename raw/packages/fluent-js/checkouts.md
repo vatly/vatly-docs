@@ -67,7 +67,8 @@ subscription on trial, that is its first payment after the trial. A fixed amount
 is on the products' tax basis: excluding taxes on tax-exclusive prices, including
 them on tax-inclusive ones. The description, up to 255 characters, is shown on the
 checkout, the receipt and the invoice. Vatly takes one discount per checkout for
-now; each call adds one, so a second returns a `422`. See the
+now; each call adds one, so a second returns a `422`. The resulting order lists
+the discount; see [Orders](/packages/fluent-js/orders#discounts) and the
 [Discounts guide](https://docs.vatly.com/guides/discounts).
 
 ## Payloads and retries
