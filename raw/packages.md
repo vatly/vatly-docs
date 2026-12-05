@@ -1,6 +1,6 @@
 # SDKs & Packages
 
-> Official Vatly SDKs, fluent packages and integrations for PHP, Laravel, JavaScript, Python, Django, FluentCart and Paid Memberships Pro. Installation, package registries and documentation.
+> Official Vatly SDKs, fluent packages and integrations for PHP, Laravel, JavaScript, Python, Django, Rust, Laravel for Rust, FluentCart and Paid Memberships Pro. Installation, package registries and documentation.
 
 > Official Vatly packages for your language or framework.
 
@@ -303,10 +303,94 @@ Vatly is the European merchant of record for AI, software and digital products. 
        (after allowing alpha, see below)
     </td>
   </tr>
+  
+  <tr>
+    <td>
+      Rust SDK
+    </td>
+    
+    <td>
+      <a href="https://crates.io/crates/vatly-api" rel="nofollow">
+        vatly-api
+      </a>
+      
+       · <a href="/packages/rust/readme">
+        Docs
+      </a>
+      
+       · <a href="https://github.com/vatly/vatly-rust" rel="nofollow">
+        GitHub
+      </a>
+    </td>
+    
+    <td>
+      <code>
+        cargo add vatly-api
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Rust Fluent
+    </td>
+    
+    <td>
+      <a href="https://crates.io/crates/vatly-fluent" rel="nofollow">
+        vatly-fluent
+      </a>
+      
+       · <a href="/packages/fluent-rust/readme">
+        Docs
+      </a>
+      
+       · <a href="https://github.com/vatly/vatly-rust" rel="nofollow">
+        GitHub
+      </a>
+    </td>
+    
+    <td>
+      <code>
+        cargo add vatly-fluent
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Laravel for Rust
+    </td>
+    
+    <td>
+      <a href="https://crates.io/crates/vatly-laravel-rust" rel="nofollow">
+        vatly-laravel-rust
+      </a>
+      
+       · <a href="/packages/laravel-rust/readme">
+        Docs
+      </a>
+      
+       · <a href="https://github.com/vatly/vatly-rust" rel="nofollow">
+        GitHub
+      </a>
+    </td>
+    
+    <td>
+      <code>
+        cargo add vatly-laravel-rust --features database-sqlite
+      </code>
+      
+       (see its docs for the matching <code>
+        laravel-rust
+      </code>
+      
+      )
+    </td>
+  </tr>
 </tbody>
 </table>
 
-These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The install commands above get the latest alpha. For the PHP packages, first run `composer config minimum-stability alpha` and `composer config prefer-stable true`, because Composer installs only stable releases by default. For the Python packages, `--pre` selects the latest alpha. The Python packages require Python 3.10+; their import names are `vatly`, `vatly_fluent`, and `vatly_django`, respectively.
+These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The install commands above get the latest alpha. For the PHP packages, first run `composer config minimum-stability alpha` and `composer config prefer-stable true`, because Composer installs only stable releases by default. For the Python packages, `--pre` selects the latest alpha. The Python packages require Python 3.10+; their import names are `vatly`, `vatly_fluent`, and `vatly_django`, respectively. For the Rust crates, `cargo add` picks the latest alpha; put `=` in front of the version it writes in `Cargo.toml` so `cargo update` cannot move you to a newer alpha. Their import names are `vatly_api`, `vatly_fluent`, and `vatly_laravel`, respectively.
 
 The FluentCart plugin is in alpha and requires FluentCart 2.3 or newer. It is not on WordPress.org: download the zip from [GitHub Releases](https://github.com/vatly/vatly-fluentcart-wp/releases/latest) and upload it under **Plugins → Add New → Upload Plugin**. Sites that manage plugins with Composer, such as Bedrock, can require it from Packagist instead.
 

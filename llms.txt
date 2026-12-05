@@ -16,7 +16,7 @@
 - [Discounts](https://docs.vatly.com/raw/guides/discounts.md): Take a percentage or a fixed amount off a checkout, how tax applies to it, how it works with subscriptions and trials, and where it shows on orders and invoices.
 - [Build your own integration](https://docs.vatly.com/raw/guides/build-your-own-integration.md): Understand what adopting Vatly involves: responsibilities, checkout and fulfillment, choosing an integration path, and preparing your developer or AI agent.
 - [Selling Workflow](https://docs.vatly.com/raw/guides/selling-workflow.md): Follow the typical Vatly happy path from account setup to product delivery, and prepare for refunds and chargebacks.
-- [Vatly SDKs](https://docs.vatly.com/raw/guides/sdks.md): Install official Vatly SDKs and fluent billing packages for PHP, Laravel, JavaScript, Python and Django. Compare availability and find package guides.
+- [Vatly SDKs](https://docs.vatly.com/raw/guides/sdks.md): Install official Vatly SDKs and fluent billing packages for PHP, Laravel, JavaScript, Python, Django and Rust. Compare availability and find package guides.
 - [Authentication](https://docs.vatly.com/raw/guides/authentication.md): In this guide, we'll look at how authentication works. Vatly uses API keys to authenticate your API requests.
 - [Pagination](https://docs.vatly.com/raw/guides/pagination.md): In this guide, we will look at how to work with paginated responses when querying the Vatly API
 - [Errors](https://docs.vatly.com/raw/guides/errors.md): This guide covers API error handling, including status codes and error types.
@@ -49,6 +49,9 @@
 - [FluentCart](https://docs.vatly.com/raw/packages/fluentcart/readme.md): Sell from your FluentCart store with Vatly as the Merchant of Record, so you don't have to handle VAT yourself.
 - [Merchant-of-Record invoicing: implementation notes](https://docs.vatly.com/raw/packages/fluentcart/merchant-of-record.md): How the plugin makes Vatly the single source of truth for invoices on FluentCart orders, and the FluentCart integration points it relies on.
 - [Paid Memberships Pro](https://docs.vatly.com/raw/packages/pmpro/readme.md): Sell Paid Memberships Pro (PMPro) memberships with Vatly as the Merchant of Record, so you don't have to handle VAT yourself.
+- [Rust SDK](https://docs.vatly.com/raw/packages/rust/readme.md): Call the Vatly API from Rust with a typed async client, and verify webhooks.
+- [Rust Fluent](https://docs.vatly.com/raw/packages/fluent-rust/readme.md): Create checkouts, change subscriptions and keep your own billing records in step with Vatly, in any Rust framework.
+- [Laravel for Rust](https://docs.vatly.com/raw/packages/laravel-rust/readme.md): Add Vatly billing to a Laravel for Rust app with a service provider, migrations, a webhook route and a Billable trait.
 - [PHP Fluent](https://docs.vatly.com/raw/packages/fluent-php/readme.md): Sell a download, start a subscription, and keep your app's billing records in step with Vatly.
 - [Configuration](https://docs.vatly.com/raw/packages/fluent-php/configuration.md): Install Fluent on your server with PHP 8.1 or newer and Composer.
 - [Core concepts](https://docs.vatly.com/raw/packages/fluent-php/coreconcepts.md): Connect Fluent to your database without replacing your models.
@@ -128,7 +131,7 @@
 - [Inspect billing in admin](https://docs.vatly.com/raw/packages/django/admin.md): When django.contrib.admin and vatly_django are installed, billing models register automatically.
 - [Test billing offline](https://docs.vatly.com/raw/packages/django/testing.md): Use Django's test database and httpx fixtures.
 - [Development and release](https://docs.vatly.com/raw/packages/django/development.md): Set up the repository, run checks and build the Django package locally.
-- [SDKs & Packages](https://docs.vatly.com/raw/packages.md): Official Vatly SDKs, fluent packages and integrations for PHP, Laravel, JavaScript, Python, Django, FluentCart and Paid Memberships Pro. Installation, package registries and documentation.
+- [SDKs & Packages](https://docs.vatly.com/raw/packages.md): Official Vatly SDKs, fluent packages and integrations for PHP, Laravel, JavaScript, Python, Django, Rust, Laravel for Rust, FluentCart and Paid Memberships Pro. Installation, package registries and documentation.
 - [Lovable payments with Vatly](https://docs.vatly.com/raw/integrations/lovable.md): Sell European software and digital products from Lovable with Vatly handling tax and invoicing. Start with a test API key and a copy-paste integration prompt.
 - [Bolt payments with Vatly](https://docs.vatly.com/raw/integrations/bolt.md): Add Vatly payments to Bolt.new for European software and digital products. Offload tax and invoicing, get a test API key, and prompt Bolt to wire up checkout.
 - [Integrations](https://docs.vatly.com/raw/integrations.md): Find platform-specific guides for using Vatly as merchant of record. Connect your Lovable or Bolt app and take the next step toward your first test purchase.

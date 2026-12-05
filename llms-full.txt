@@ -555,9 +555,10 @@ For app-level billing, start with a fluent package rather than assembling every 
 - **JavaScript / TypeScript:** [`@getvatly/fluent`](https://docs.vatly.com/packages/fluent-js/readme) builds on `@getvatly/sdk` with checkout and subscription builders, customer bindings, and webhook processing. Follow [configuration](https://docs.vatly.com/packages/fluent-js/configuration) for compatible versions and runtime requirements.
 - **PHP:** [PHP Fluent](https://docs.vatly.com/packages/fluent-php/webhook-flow) provides higher-level billing flows. The [Laravel package](https://docs.vatly.com/packages/laravel/readme) wires fluent for Laravel.
 - **Python:** [Python Fluent](https://docs.vatly.com/packages/fluent-python/readme) provides async-first billing flows and storage contracts. The [Django package](https://docs.vatly.com/packages/django/readme) integrates fluent with Django's ORM and webhook handling. Both are available on PyPI.
+- **Rust:** [Rust Fluent](https://docs.vatly.com/packages/fluent-rust/readme) provides checkout and subscription builders, customer bindings and verified webhooks synced into storage you implement. The [Laravel for Rust package](https://docs.vatly.com/packages/laravel-rust/readme) wires fluent for Laravel for Rust apps. Both are available on crates.io.
 - **Direct API access:** Use the matching [SDK](https://docs.vatly.com/packages) when you only need the API client, or the [HTTP API](https://docs.vatly.com/api-reference) from another server-side language. The [Python SDK](https://docs.vatly.com/packages/python/readme) is available on PyPI as `vatly-api-python` (import `vatly`).
 
-The JavaScript, Python, Django and PHP fluent packages are **alpha**. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. Follow each package's installation guidance and review upgrades. Fluent packages provide building blocks, not your app's access policy or a database integration that configures itself: your developer or agent must wire the required storage drivers and authorization checks.
+The JavaScript, Python, Django, PHP and Rust fluent packages are **alpha**. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. Follow each package's installation guidance and review upgrades. Fluent packages provide building blocks, not your app's access policy or a database integration that configures itself: your developer or agent must wire the required storage drivers and authorization checks.
 
 ## Hand off a clear brief
 
@@ -829,7 +830,21 @@ pip install --pre vatly-django
 
 See the [Django docs](https://docs.vatly.com/packages/django/readme) for installation and settings, or the source on [GitHub](https://github.com/vatly/vatly-django){rel="&#x22;nofollow&#x22;"}. Like Laravel for PHP, Django is the framework integration; its reference lives under Packages.
 
-These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The commands above install the latest alpha: Composer needs `minimum-stability` set to `alpha` (with `prefer-stable` keeping your other dependencies stable), and pip needs `--pre`.
+## Rust
+
+Three crates on crates.io mirror the PHP packages, each building on the one before it:
+
+- [`vatly-api`](https://crates.io/crates/vatly-api){rel="&#x22;nofollow&#x22;"}, the typed async API client with webhook verification. Import it as `vatly_api`. See the [Rust SDK docs](https://docs.vatly.com/packages/rust/readme).
+- [`vatly-fluent`](https://crates.io/crates/vatly-fluent){rel="&#x22;nofollow&#x22;"}, checkout and subscription builders, customer bindings and verified webhooks synced into storage you implement, for Axum, Actix or another framework. Import it as `vatly_fluent`. See the [Rust Fluent docs](https://docs.vatly.com/packages/fluent-rust/readme).
+- [`vatly-laravel-rust`](https://crates.io/crates/vatly-laravel-rust){rel="&#x22;nofollow&#x22;"}, billing for [Laravel for Rust](https://laravel.com/rust){rel="&#x22;nofollow&#x22;"} apps: a service provider, migrations, the webhook route and a `Billable` trait. Import it as `vatly_laravel`. See the [Laravel for Rust docs](https://docs.vatly.com/packages/laravel-rust/readme).
+
+```bash
+cargo add vatly-fluent
+```
+
+The source is on [GitHub](https://github.com/vatly/vatly-rust){rel="&#x22;nofollow&#x22;"}.
+
+These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The commands above install the latest alpha: Composer needs `minimum-stability` set to `alpha` (with `prefer-stable` keeping your other dependencies stable), pip needs `--pre`, and `cargo add` picks the latest alpha by itself.
 
 ---
 
@@ -847,6 +862,9 @@ These packages are in alpha. Every alpha release may include breaking changes. L
 | [Django](https://docs.vatly.com/packages/django/readme)                          | Available (alpha) |
 | [FluentCart (WordPress)](https://docs.vatly.com/packages/fluentcart/readme)      | Available (alpha) |
 | [Paid Memberships Pro (WordPress)](https://docs.vatly.com/packages/pmpro/readme) | Available (alpha) |
+| [Rust SDK](https://docs.vatly.com/packages/rust/readme)                          | Available (alpha) |
+| [Rust Fluent](https://docs.vatly.com/packages/fluent-rust/readme)                | Available (alpha) |
+| [Laravel for Rust](https://docs.vatly.com/packages/laravel-rust/readme)          | Available (alpha) |
 | Ruby                                                                             | Planned           |
 
 In the meantime, you can use the [REST API directly](https://docs.vatly.com/guides/authentication) with any HTTP client in any language.
@@ -8994,6 +9012,250 @@ Cancelling a membership in WordPress cancels the subscription at Vatly, so renew
 The source and issue tracker are on [GitHub](https://github.com/vatly/vatly-pmpro){rel="&#x22;nofollow&#x22;"}.
 
 
+# Rust SDK
+
+Call the Vatly API from Rust with a typed async client, and verify webhooks. Vatly is the European Merchant of Record for AI, software and digital products.
+
+**Alpha — under active development. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading.**
+
+This is the raw API client, the Rust counterpart of the [PHP SDK](https://docs.vatly.com/packages/php/readme){rel="&#x22;nofollow&#x22;"}. For billing flows with your own storage, use [Rust Fluent](https://docs.vatly.com/packages/fluent-rust/readme){rel="&#x22;nofollow&#x22;"}. In a Laravel for Rust app, use [Laravel for Rust](https://docs.vatly.com/packages/laravel-rust/readme){rel="&#x22;nofollow&#x22;"}.
+
+## Install
+
+```sh
+cargo add vatly-api
+cargo add tokio --features macros,rt-multi-thread
+```
+
+`cargo add` picks the latest alpha. Cargo never selects a pre-release for a requirement such as `"*"` or `"0.1"`, so let `cargo add` write the version. Then put `=` in front of the version it wrote in `Cargo.toml`, so `cargo update` cannot move you to a newer, possibly breaking alpha. Rust 1.85 or newer is required. The import name is `vatly_api`.
+
+## Create a checkout
+
+```rust
+use vatly_api::{Client, types::{CheckoutDiscount, CheckoutProduct, CreateCheckout}};
+
+let vatly = Client::new(std::env::var("VATLY_KEY")?)?;
+
+let mut body = CreateCheckout::new(
+    vec![CheckoutProduct::new("subscription_plan_abc123").quantity(1)],
+    "https://yourapp.com/success",
+    "https://yourapp.com/canceled",
+);
+body.discounts = Some(vec![CheckoutDiscount::percentage(20).description("Black Friday")]);
+
+let checkout = vatly.checkouts().create(&body).await?;
+// Redirect the customer to checkout.links.checkout_url.href.
+```
+
+Every endpoint in the [OpenAPI spec](https://docs.vatly.com/openapi.yaml){rel="&#x22;nofollow&#x22;"} has a method: `checkouts`, `customers` (with portal sessions and their subscriptions), `one_off_products`, `subscription_plans`, `orders` (with refunds and chargebacks), `refunds`, `chargebacks`, `subscriptions`, `webhook_endpoints`, `webhook_events` and `test_helpers`. Lists return a `Page<T>`; pass `page.next_cursor()` to `ListParams::starting_after` for the next one.
+
+The key's prefix decides the mode: `test_` keys only see test-mode resources. The [API reference on docs.rs](https://docs.rs/vatly-api){rel="&#x22;nofollow&#x22;"} lists every type and method.
+
+## Errors
+
+API errors are `Error::Api`, with the status, a typed `ApiErrorKind` (authentication, forbidden, not found, conflict, validation, rate limit, service unavailable), the API's machine-readable `code()` (such as `service_unavailable`; an open list), `validation_errors()` for `422`, and `retry_after()` from the `Retry-After` header.
+
+`is_retryable()` is true when the API says the exact same request may be sent again with the same `Idempotency-Key` after `retry_after()`: a `429`, a `503` (answered before processing, so nothing was done), or a `409` whose `details.idempotency_outcome` is `in_progress`. The client does not retry these itself; resend with `RequestOptions::idempotency_key` set to the same key. Never retry a `500` or a `409` with outcome `unknown` automatically: it may already have taken effect.
+
+A request whose connection could not be made is retried up to five times; one that reached Vatly is not.
+
+## Forward compatibility
+
+Responses and webhooks may gain fields and enum values. Unknown fields are ignored, unknown enum values land in an `Other(String)` variant, and unknown webhook events become `Event::Unsupported`, so a newer API never breaks deserialization.
+
+Refund lines carry `original_order_line_id` (the order line they reverse, the `item_id` of a partial refund), `product_type` and `product_id`, so you can tell which product a refund was for.
+
+## Idempotency
+
+Every `POST`, `PATCH` and `DELETE` sends an `Idempotency-Key`, the same one on each connection retry. To set your own for a logical operation:
+
+```rust
+vatly.subscriptions().idempotency_key("cancel-sub_123").cancel("subscription_123", false).await?;
+```
+
+Replace the generator with `Client::builder(key).idempotency_keys(|| my_key())`, or turn it off with `.without_idempotency_keys()`.
+
+## Webhooks
+
+```rust
+use vatly_api::webhooks::{Event, Webhook};
+
+let webhook = Webhook::parse(raw_body, signature_header, webhook_secret)?;
+match webhook.event {
+    Event::OrderPaid(order) => { /* order.total.to_cents(), order.lines, order.discounts */ }
+    Event::SubscriptionCanceledWithGracePeriod(ending) => { /* ending.ends_at */ }
+    Event::Unsupported => { /* a newer event; read webhook.object */ }
+    _ => {}
+}
+```
+
+`parse` checks the `Vatly-Signature` header (HMAC-SHA256 of `"{t}.{body}"`, five minutes of tolerance) against the raw body, so verify the bytes exactly as received. With an empty secret it returns `Error::WebhookSecretNotConfigured`: answer `503` so Vatly retries once the secret is set. Deliveries carry the full resource, so no follow-up API call is needed. `signature_header()` signs a payload for your own tests.
+
+Money is a decimal string with its currency; `Money::to_cents()` converts without floating point.
+
+
+# Rust Fluent
+
+Create checkouts, change subscriptions and keep your own billing records in step with Vatly, in any Rust framework. Vatly is the European Merchant of Record for AI, software and digital products.
+
+**Alpha — under active development. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading.**
+
+The Rust counterpart of [PHP Fluent](https://docs.vatly.com/packages/fluent-php/readme){rel="&#x22;nofollow&#x22;"}. It builds on the [Rust SDK](https://docs.vatly.com/packages/rust/readme){rel="&#x22;nofollow&#x22;"} and keeps your framework and database: create hosted checkouts, change subscriptions, bind Vatly customers to your users, and sync orders and subscriptions through verified webhooks. Use it with Axum, Actix or another framework; you supply the routes and the storage. In a Laravel for Rust app, use [Laravel for Rust](https://docs.vatly.com/packages/laravel-rust/readme){rel="&#x22;nofollow&#x22;"}, which wires this for you.
+
+## Install
+
+```sh
+cargo add vatly-fluent
+```
+
+`cargo add` picks the latest alpha, and the matching `vatly-api` alpha comes with it. Cargo never selects a pre-release for a requirement such as `"*"` or `"0.1"`, so let `cargo add` write the version. Then put `=` in front of the version it wrote in `Cargo.toml`, so `cargo update` cannot move you to a newer, possibly breaking alpha. Rust 1.85 or newer is required. The import name is `vatly_fluent`.
+
+## Start a subscription checkout
+
+```rust
+use vatly_fluent::{CustomerProfile, Vatly};
+
+let vatly = Vatly::api_only(api_key)?;
+let checkout = vatly
+    .subscription_builder(CustomerProfile::vatly_id(customer_id))
+    .to_plan(plan_id)
+    .with_trial_days(14)?
+    .with_percentage_discount(20, Some("Launch"))
+    .with_redirect_url_success("https://app.example.com/billing/return")
+    .with_redirect_url_canceled("https://app.example.com/billing/canceled")
+    .create()
+    .await?;
+// Redirect to checkout.links.checkout_url.href; confirm payment with webhooks.
+```
+
+## Wire your storage
+
+Implement the traits in `vatly_fluent::storage` on your tables and hand them to `Wiring`. Anything you leave out stays in memory:
+
+```rust
+use std::sync::Arc;
+use vatly_fluent::{Config, Vatly, Wiring};
+
+let mut config = Config::new(api_key);
+config.webhook_secret = Some(webhook_secret);
+let vatly = Vatly::new(
+    Wiring::new(config)
+        .subscriptions(Arc::new(MySubscriptions))
+        .orders(Arc::new(MyOrders))
+        .customer_bindings(Arc::new(MyBindings))
+        .webhook_calls(Arc::new(MyWebhookLog))
+        .events(Arc::new(MyListeners)),
+)?;
+```
+
+| Trait                                       | Your implementation does                                                                                                         |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `CustomerBindingRepository`                 | Maps your customer IDs to Vatly customer IDs both ways, and notes unbound ones.                                                  |
+| `SubscriptionRepository`, `OrderRepository` | Finds by Vatly ID, stores, and applies partial updates (`None` keeps the value).                                                 |
+| `ReversalRepository`                        | Optional: stores refunds and chargebacks. A refund's `ReversalRecord::lines` name the order line and product each line reverses. |
+| `WebhookCallRepository`                     | The delivery audit log, with personal data redacted.                                                                             |
+| `EventDispatcher`                           | Receives typed webhooks and created-record events after the built-in reactions.                                                  |
+
+Enforce unique Vatly IDs and binding uniqueness in storage, and return an error on a storage failure so the delivery retries.
+
+## Webhooks
+
+```rust
+match vatly.webhook_processor().handle(&body, signature).await {
+    Ok(_) => 201,
+    Err(vatly_fluent::Error::WebhookSecretNotConfigured) => 503,
+    Err(vatly_fluent::Error::InvalidWebhookSignature | vatly_fluent::Error::WebhookModeMismatch { .. }) => 403,
+    Err(_) => 500,
+}
+```
+
+The processor verifies the signature, refuses the other mode's deliveries, records the call, stores orders, subscriptions and reversals, then dispatches. Redelivery is safe. The [module docs on docs.rs](https://docs.rs/vatly-fluent/latest/vatly_fluent/webhooks/){rel="&#x22;nofollow&#x22;"} list each event's reaction.
+
+## Change a subscription
+
+```rust
+let handle = vatly.find_subscription(&id).await?.unwrap();
+let handle = handle.swap_without_charge("subscription_plan_pro").await?; // or swap_and_invoice, swap
+handle.cancel().await?;          // the webhook stores the end date
+let url = handle.update_billing_url(success, canceled).await?;
+```
+
+
+# Laravel for Rust
+
+Add Vatly billing to a [Laravel for Rust](https://laravel.com/rust){rel="&#x22;nofollow&#x22;"} app with a service provider, migrations, a webhook route and a `Billable` trait. Vatly is the European Merchant of Record for AI, software and digital products.
+
+**Alpha — under active development. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading.**
+
+The Rust counterpart of the [Laravel package](https://docs.vatly.com/packages/laravel/readme){rel="&#x22;nofollow&#x22;"}, built on [Rust Fluent](https://docs.vatly.com/packages/fluent-rust/readme){rel="&#x22;nofollow&#x22;"}. The crate is `vatly-laravel-rust`; import it as `vatly_laravel`.
+
+## Install
+
+```sh
+cargo add laravel-rust@0.1 --rename laravel --features database-sqlite
+cargo add vatly-laravel-rust --features database-sqlite
+```
+
+The package supports Laravel for Rust 0.1, so keep `laravel-rust` on 0.1: with a newer `laravel-rust`, your app and the package would each use a different Laravel. `cargo add` picks the latest alpha. Cargo never selects a pre-release for a requirement such as `"*"` or `"0.1"`, so let `cargo add` write the version. Then put `=` in front of the version it wrote for `vatly-laravel-rust` in `Cargo.toml`, so `cargo update` cannot move you to a newer, possibly breaking alpha. Use the same database feature as `laravel-rust`: `database-sqlite`, `database-postgres` or `database-mysql`.
+
+Register the service provider:
+
+```rust
+use vatly_laravel::VatlyServiceProvider;
+
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(VatlyServiceProvider);
+    })
+    // ...
+    .run()
+```
+
+Set your environment:
+
+```sh
+VATLY_KEY=test_...            # test_ or live_; the prefix decides the mode
+VATLY_WEBHOOK_SECRET=...      # webhooks answer 503 until it is set
+VATLY_REDIRECT_URL_SUCCESS=https://yourapp.com/billing/return   # optional defaults
+VATLY_REDIRECT_URL_CANCELED=https://yourapp.com/billing/canceled
+VATLY_WEBHOOK_CALLS_RETENTION_DAYS=30                            # 0 keeps every delivery
+VATLY_API_URL=https://api.vatly.com
+```
+
+Then run `migrate`: the package's migrations run with yours. In your Vatly dashboard, under **Developers**, point a webhook endpoint at `https://yourapp.com/webhooks/vatly`.
+
+## What the provider adds
+
+- **`Vatly` service.** Handlers take `Inject<Vatly>`, or call `laravel::resolve::<Vatly>()`.
+- **Tables.** `vatly_customers`, `vatly_subscriptions`, `vatly_orders`, `vatly_order_lines`, `vatly_refunds`, `vatly_refund_lines`, `vatly_chargebacks` and `vatly_webhook_calls`. Each refund line names the order line it reverses (`original_order_line_id`) and that line's `product_type` and `product_id`, so you can tell which product a partial refund was for.
+- **`POST /webhooks/vatly`.** Outside the CSRF-protected `web` group. It answers `201` when handled, `503` when the key or secret is missing, `403` for a bad signature or the other mode's delivery, and `500` when storage fails, so Vatly retries. To mount it elsewhere, set `register_routes = false` on `VatlyConfig` and route `vatly_laravel::handle_webhook`.
+- **Events.** `WebhookReceived`, `OrderCreated` and `SubscriptionCreated`, dispatched after the tables are updated:
+  ```rust
+  .with_events(|events, _| {
+      events.listen(async |event: Event<vatly_laravel::OrderCreated>| { /* send a receipt */ });
+  })
+  ```
+- **Pruning.** A daily `vatly:prune-webhook-calls` scheduled task.
+
+## Billable
+
+```rust
+use vatly_laravel::Billable;
+
+impl Billable for User {
+    fn billable_id(&self) -> String { self.id.to_string() }
+    fn billable_email(&self) -> Option<String> { Some(self.email.clone()) }
+}
+
+let checkout = user.new_subscription("subscription_plan_abc").await?
+    .with_percentage_discount(20, Some("Launch"))
+    .create().await?;
+user.subscribed(None).await?;            // a valid subscription?
+user.subscription().await?;              // a handle to swap, cancel or resume it
+user.billing_portal_url(None).await?;    // the Vatly customer portal
+```
+
+
 # PHP Fluent
 
 Sell a download, start a subscription, and keep your app's billing records in step with Vatly.
@@ -16102,8 +16364,11 @@ Vatly is the European merchant of record for AI, software and digital products. 
 | Django                           | [vatly-django](https://pypi.org/project/vatly-django/){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/django/readme) · [GitHub](https://github.com/vatly/vatly-django){rel="&#x22;nofollow&#x22;"}                                     | `pip install --pre vatly-django`                                                                                                                                                                                |
 | FluentCart (WordPress)           | [vatly/vatly-fluentcart](https://packagist.org/packages/vatly/vatly-fluentcart){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/fluentcart/readme) · [GitHub](https://github.com/vatly/vatly-fluentcart-wp){rel="&#x22;nofollow&#x22;"} | Upload the [release zip](https://github.com/vatly/vatly-fluentcart-wp/releases/latest){rel="&#x22;nofollow&#x22;"} in WordPress, or `composer require vatly/vatly-fluentcart` (after allowing alpha, see below) |
 | Paid Memberships Pro (WordPress) | [vatly/vatly-pmpro](https://packagist.org/packages/vatly/vatly-pmpro){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/pmpro/readme) · [GitHub](https://github.com/vatly/vatly-pmpro){rel="&#x22;nofollow&#x22;"}                        | Upload the [release zip](https://github.com/vatly/vatly-pmpro/releases/latest){rel="&#x22;nofollow&#x22;"} in WordPress, or `composer require vatly/vatly-pmpro` (after allowing alpha, see below)              |
+| Rust SDK                         | [vatly-api](https://crates.io/crates/vatly-api){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/rust/readme) · [GitHub](https://github.com/vatly/vatly-rust){rel="&#x22;nofollow&#x22;"}                                                | `cargo add vatly-api`                                                                                                                                                                                           |
+| Rust Fluent                      | [vatly-fluent](https://crates.io/crates/vatly-fluent){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/fluent-rust/readme) · [GitHub](https://github.com/vatly/vatly-rust){rel="&#x22;nofollow&#x22;"}                                   | `cargo add vatly-fluent`                                                                                                                                                                                        |
+| Laravel for Rust                 | [vatly-laravel-rust](https://crates.io/crates/vatly-laravel-rust){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/laravel-rust/readme) · [GitHub](https://github.com/vatly/vatly-rust){rel="&#x22;nofollow&#x22;"}                      | `cargo add vatly-laravel-rust --features database-sqlite` (see its docs for the matching `laravel-rust`)                                                                                                        |
 
-These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The install commands above get the latest alpha. For the PHP packages, first run `composer config minimum-stability alpha` and `composer config prefer-stable true`, because Composer installs only stable releases by default. For the Python packages, `--pre` selects the latest alpha. The Python packages require Python 3.10+; their import names are `vatly`, `vatly_fluent`, and `vatly_django`, respectively.
+These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The install commands above get the latest alpha. For the PHP packages, first run `composer config minimum-stability alpha` and `composer config prefer-stable true`, because Composer installs only stable releases by default. For the Python packages, `--pre` selects the latest alpha. The Python packages require Python 3.10+; their import names are `vatly`, `vatly_fluent`, and `vatly_django`, respectively. For the Rust crates, `cargo add` picks the latest alpha; put `=` in front of the version it writes in `Cargo.toml` so `cargo update` cannot move you to a newer alpha. Their import names are `vatly_api`, `vatly_fluent`, and `vatly_laravel`, respectively.
 
 The FluentCart plugin is in alpha and requires FluentCart 2.3 or newer. It is not on WordPress.org: download the zip from [GitHub Releases](https://github.com/vatly/vatly-fluentcart-wp/releases/latest){rel="&#x22;nofollow&#x22;"} and upload it under **Plugins → Add New → Upload Plugin**. Sites that manage plugins with Composer, such as Bedrock, can require it from Packagist instead.
 
@@ -16402,7 +16667,7 @@ The Lovable and Bolt guides describe custom integrations using Vatly's existing 
 
 ## Framework packages
 
-Using a framework rather than an app builder? Official [Laravel](https://docs.vatly.com/packages/laravel/readme) and [Django](https://docs.vatly.com/packages/django/readme) packages integrate Vatly with your application. Their installation, configuration and API guides live under [Packages](https://docs.vatly.com/packages), alongside the SDKs and fluent packages, rather than being duplicated here.
+Using a framework rather than an app builder? Official [Laravel](https://docs.vatly.com/packages/laravel/readme), [Django](https://docs.vatly.com/packages/django/readme) and [Laravel for Rust](https://docs.vatly.com/packages/laravel-rust/readme) packages integrate Vatly with your application. Their installation, configuration and API guides live under [Packages](https://docs.vatly.com/packages), alongside the SDKs and fluent packages, rather than being duplicated here.
 
 These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading.
 

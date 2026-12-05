@@ -114,7 +114,7 @@ The Lovable and Bolt guides describe custom integrations using Vatly's existing 
 
 ## Framework packages
 
-Using a framework rather than an app builder? Official [Laravel](/packages/laravel/readme) and [Django](/packages/django/readme) packages integrate Vatly with your application. Their installation, configuration and API guides live under [Packages](/packages), alongside the SDKs and fluent packages, rather than being duplicated here.
+Using a framework rather than an app builder? Official [Laravel](/packages/laravel/readme), [Django](/packages/django/readme) and [Laravel for Rust](/packages/laravel-rust/readme) packages integrate Vatly with your application. Their installation, configuration and API guides live under [Packages](/packages), alongside the SDKs and fluent packages, rather than being duplicated here.
 
 These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading.
 

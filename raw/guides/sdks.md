@@ -1,6 +1,6 @@
 # Vatly SDKs
 
-> Install official Vatly SDKs and fluent billing packages for PHP, Laravel, JavaScript, Python and Django. Compare availability and find package guides.
+> Install official Vatly SDKs and fluent billing packages for PHP, Laravel, JavaScript, Python, Django and Rust. Compare availability and find package guides.
 
 Vatly is the European merchant of record for AI, software and digital products. Use a fluent package for app-level billing, or an SDK for direct API calls.
 
@@ -78,7 +78,21 @@ pip install --pre vatly-django
 
 See the [Django docs](/packages/django/readme) for installation and settings, or the source on [GitHub](https://github.com/vatly/vatly-django). Like Laravel for PHP, Django is the framework integration; its reference lives under Packages.
 
-These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The commands above install the latest alpha: Composer needs `minimum-stability` set to `alpha` (with `prefer-stable` keeping your other dependencies stable), and pip needs `--pre`.
+## Rust
+
+Three crates on crates.io mirror the PHP packages, each building on the one before it:
+
+- [`vatly-api`](https://crates.io/crates/vatly-api), the typed async API client with webhook verification. Import it as `vatly_api`. See the [Rust SDK docs](/packages/rust/readme).
+- [`vatly-fluent`](https://crates.io/crates/vatly-fluent), checkout and subscription builders, customer bindings and verified webhooks synced into storage you implement, for Axum, Actix or another framework. Import it as `vatly_fluent`. See the [Rust Fluent docs](/packages/fluent-rust/readme).
+- [`vatly-laravel-rust`](https://crates.io/crates/vatly-laravel-rust), billing for [Laravel for Rust](https://laravel.com/rust) apps: a service provider, migrations, the webhook route and a `Billable` trait. Import it as `vatly_laravel`. See the [Laravel for Rust docs](/packages/laravel-rust/readme).
+
+```bash
+cargo add vatly-fluent
+```
+
+The source is on [GitHub](https://github.com/vatly/vatly-rust).
+
+These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The commands above install the latest alpha: Composer needs `minimum-stability` set to `alpha` (with `prefer-stable` keeping your other dependencies stable), pip needs `--pre`, and `cargo add` picks the latest alpha by itself.
 
 ---
 
@@ -210,6 +224,42 @@ These packages are in alpha. Every alpha release may include breaking changes. L
     <td>
       <a href="/packages/pmpro/readme">
         Paid Memberships Pro (WordPress)
+      </a>
+    </td>
+    
+    <td>
+      Available (alpha)
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <a href="/packages/rust/readme">
+        Rust SDK
+      </a>
+    </td>
+    
+    <td>
+      Available (alpha)
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <a href="/packages/fluent-rust/readme">
+        Rust Fluent
+      </a>
+    </td>
+    
+    <td>
+      Available (alpha)
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <a href="/packages/laravel-rust/readme">
+        Laravel for Rust
       </a>
     </td>
     
