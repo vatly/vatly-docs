@@ -1195,6 +1195,234 @@ $orders = $vatly->orders->page();
 
 ---
 
+## List customer orders
+
+`GET /v1/customers/:customerId/orders`
+
+This endpoint allows you to retrieve a paginated list of a customer's orders, newest first. Orders in every status are included. An unknown customer ID returns an empty list.
+
+### Parameters
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Name
+    </th>
+    
+    <th>
+      Type
+    </th>
+    
+    <th>
+      Description
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        customerId
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string
+      </code>
+    </td>
+    
+    <td>
+      The unique identifier of the customer.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        limit
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        integer
+      </code>
+    </td>
+    
+    <td>
+      The number of orders to return (default: 10, max: 100).
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        startingAfter
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string
+      </code>
+    </td>
+    
+    <td>
+      A cursor for use in pagination. Returns results after this order ID.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        endingBefore
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string
+      </code>
+    </td>
+    
+    <td>
+      A cursor for use in pagination. Returns results before this order ID.
+    </td>
+  </tr>
+</tbody>
+</table>
+
+<code-group sync="api">
+
+```bash [cURL]
+curl -G https://api.vatly.com/v1/customers/customer_Xk9pQrSvWm4NjLhYbUcP/orders \
+  -H "Authorization: Bearer live_your_api_key_here" \
+  -d limit=10
+```
+
+```json [Response]
+{
+  "data": [
+    {
+      "id": "order_Hn5xWqVfKm8RjTgYbUcP",
+      "resource": "order",
+      "customerId": "customer_Xk9pQrSvWm4NjLhYbUcP",
+      "testmode": false,
+      "metadata": {},
+      "paymentMethod": "ideal",
+      "status": "paid",
+      "cancellationReason": null,
+      "invoiceNumber": "INV-2024-0001",
+      "total": {
+        "value": "35.09",
+        "currency": "EUR"
+      },
+      "subtotal": {
+        "value": "29.00",
+        "currency": "EUR"
+      },
+      "reversedSubtotal": {
+        "value": "0.00",
+        "currency": "EUR"
+      },
+      "refundableSubtotal": {
+        "value": "29.00",
+        "currency": "EUR"
+      },
+      "taxSummary": [
+        {
+          "taxRate": {
+            "name": "VAT",
+            "percentage": 21,
+            "taxablePercentage": 100
+          },
+          "amount": {
+            "value": "6.09",
+            "currency": "EUR"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "id": "order_item_Mn6xBtPvKw2RjTgYcZaE",
+          "resource": "orderline",
+          "description": "Pro Monthly Subscription",
+          "quantity": 1,
+          "basePrice": {
+            "value": "29.00",
+            "currency": "EUR"
+          },
+          "total": {
+            "value": "35.09",
+            "currency": "EUR"
+          },
+          "subtotal": {
+            "value": "29.00",
+            "currency": "EUR"
+          },
+          "taxes": [
+            {
+              "taxRate": {
+                "name": "VAT",
+                "percentage": 21,
+                "taxablePercentage": 100
+              },
+              "amount": {
+                "value": "6.09",
+                "currency": "EUR"
+              }
+            }
+          ],
+          "discounts": [],
+          "productType": "subscription",
+          "productId": "subscription_Qp7mNvBxKw3RjTgYcZaE"
+        }
+      ],
+      "discounts": [],
+      "customerDetails": {
+        "fullName": "John Doe",
+        "companyName": "Acme Corp",
+        "taxId": null,
+        "streetAndNumber": "123 Main Street",
+        "streetAdditional": null,
+        "city": "Berlin",
+        "region": null,
+        "postalCode": "10115",
+        "country": "DE",
+        "email": "john@acme.com"
+      },
+      "createdAt": "2024-01-15T10:30:00Z",
+      "links": {
+        "self": {
+          "href": "https://api.vatly.com/v1/orders/order_Hn5xWqVfKm8RjTgYbUcP",
+          "type": "application/json"
+        },
+        "customer": {
+          "href": "https://api.vatly.com/v1/customers/customer_Xk9pQrSvWm4NjLhYbUcP",
+          "type": "application/json"
+        }
+      }
+    }
+  ],
+  "count": 1,
+  "links": {
+    "self": {
+      "href": "https://api.vatly.com/v1/customers/customer_Xk9pQrSvWm4NjLhYbUcP/orders",
+      "type": "application/json"
+    },
+    "next": null,
+    "prev": null
+  }
+}
+```
+
+</code-group>
+
+---
+
 ## Get an order
 
 `GET /v1/orders/:orderId`
