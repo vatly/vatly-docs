@@ -709,6 +709,10 @@ A few events put extra structure in the payload worth calling out.
 
 **subscription.updated and the reason field.** This event fires for three distinct causes, told apart by the envelope's `reason`: `updated_immediately`, `updated_on_renewal`, or `renewed`. A renewal that also applies a scheduled change therefore emits *two* events (`subscription.updated` with `reason: updated_on_renewal` when the change takes effect, then `subscription.updated` with `reason: renewed` once the renewal is paid), each with its own stable `Vatly-Event-Id`. Test-mode renewals, including fast-forwarded ones, emit these too. New `reason` values may be added; treat an unknown one as a generic change and re-read the subscription from `object`.
 
+If a renewal payment settles after the subscription has ended, Vatly sends `order.paid` but does not report the subscription as renewed. When a mixed order includes lines canceled before the payment started, those lines are automatically refunded, with the usual refund events and credit note. A payment that started before cancellation is not automatically refunded by this rule.
+
+Previously deferred below-minimum amounts are an exception: they can be collected alongside another active or trial subscription on the same payment mandate and are not automatically refunded. They never cause a separate debit for the ended subscription.
+
 **webhook.setup** is delivered when you register an endpoint (or change its URL) to confirm it's reachable. It arrives as a normal, signed delivery (`entityType: webhook`, `object` is the secret-free endpoint config), so there's nothing special to parse: just acknowledge it with a `2xx`. Unlike event deliveries, this call is a one-shot verification check and is **not** retried (see [Delivery and retries](#delivery-and-retries)), so a non-`2xx` response fails endpoint registration. It is also the one event that is never persisted, so it does not appear on the [Get webhook event](/api-reference/webhook-events) endpoint.
 
 ### Example: `subscription.started`

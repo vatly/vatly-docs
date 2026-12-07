@@ -185,6 +185,15 @@ Because the simulated payment lives only inside Vatly, it cannot receive a provi
 
 </note>
 
+If the subscription ends while fast-forward is still preparing its renewal, the
+attempt finishes without creating an order or charging the canceled subscription.
+The cycle may already have advanced; no retry is needed.
+
+Canceling a subscription immediately also cancels its still-open local simulated
+renewal payment and closes the order when all its subscriptions have ended. A
+mixed order with an active subscription remains payable. Real provider payments
+that already started are not canceled by this helper behavior.
+
 <code-group>
 
 ```bash [cURL]

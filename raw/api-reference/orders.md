@@ -230,11 +230,15 @@ The order model contains all the information about your orders, including the or
         null
       </code>
       
-       for orders canceled before this field existed. Currently <code>
+       for orders canceled before this field existed. <code>
         payment_failure
       </code>
       
-       (payment recovery for this unpaid order was exhausted).
+       means payment recovery was exhausted. <code>
+        subscription_canceled
+      </code>
+      
+       means all subscriptions billed by this unstarted renewal order ended. Payments already submitted to the provider are not canceled by ending the subscription.
     </td>
   </tr>
   

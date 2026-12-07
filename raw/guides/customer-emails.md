@@ -91,7 +91,7 @@ Each order gets one receipt. The receipt links to the invoice in the customer po
     </td>
     
     <td>
-      When Vatly starts a recurring payment, such as a renewal. It shows the amount, the payment method and the expected charge date.
+      When Vatly starts a recurring payment, such as a renewal. It shows the amount, the payment method and the expected charge date. Vatly skips preparing this email if the payment has already failed, expired or been canceled; a payment that has already succeeded still gets the email.
     </td>
   </tr>
   
@@ -207,7 +207,7 @@ Follow the process on your side with the `order.payment_failed` and `order.paid`
     </td>
     
     <td>
-      When a refund is completed, whether you created it through the API or the dashboard. It lists the refunded items and the total.
+      When a refund is completed, whether you created it through the API or the dashboard, or Vatly automatically refunded subscription lines canceled before their payment started. It lists the refunded items and the total.
     </td>
   </tr>
 </tbody>
