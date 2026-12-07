@@ -46,9 +46,10 @@ public/
 notifications, pushes to this repo's `main`, manual **Sync SDK Docs** runs, and
 daily at **04:17 UTC** as a safety net for missed notifications.
 
-Every run pulls **all ten package sources at their current default branch**:
+Every run pulls **all eleven package sources at their current default branch**:
 PHP SDK, PHP Fluent, Laravel, JavaScript SDK, JavaScript Fluent, Python SDK,
-Python Fluent, Django and the FluentCart and Paid Memberships Pro WordPress plugins. Better Auth joins every run only when
+Python Fluent, Django, the FluentCart and Paid Memberships Pro WordPress plugins,
+and the Rust crates. Better Auth joins every run only when
 `SYNC_BETTER_AUTH_DOCS=true`. The event type/payload means only "resync"; it never
 selects a subset of sources. Source notifier workflows need no changes.
 
@@ -119,6 +120,19 @@ on manual runs. Leave it absent or false until that package is released.
 
 Both senders are the same **Notify Docs** workflow with the same dispatch
 secret. The repos are public, so no source token is needed.
+
+### Rust sources
+
+`vatly/vatly-rust` is one workspace with three published crates. Each crate has
+its own folder under `docs/`, imported as its own package. The same **Notify
+Docs** sender dispatches `sync-rust-docs`. The repo is public, so no source token
+is needed.
+
+| Source folder | crates.io / import | Destination |
+| --- | --- | --- |
+| `docs/vatly-api` | `vatly-api` / `vatly_api` | `content/3.packages/12.rust` |
+| `docs/vatly-fluent` | `vatly-fluent` / `vatly_fluent` | `content/3.packages/13.fluent-rust` |
+| `docs/vatly-laravel-rust` | `vatly-laravel-rust` / `vatly_laravel` | `content/3.packages/14.laravel-rust` |
 
 Python senders use the same workflow, trigger and dispatch secret as PHP and JS,
 without switches or release gates. These sources are public: no source token is

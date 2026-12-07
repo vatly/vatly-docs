@@ -104,7 +104,7 @@ export default defineNuxtConfig({
     build: {
       markdown: {
         highlight: {
-          langs: ['bash', 'diff', 'json', 'js', 'ts', 'html', 'css', 'vue', 'shell', 'mdc', 'md', 'yaml', 'php', 'python', 'ruby'],
+          langs: ['bash', 'diff', 'json', 'js', 'ts', 'html', 'css', 'vue', 'shell', 'mdc', 'md', 'yaml', 'php', 'python', 'ruby', 'rust', 'toml'],
         },
       },
     },
@@ -126,12 +126,15 @@ export default defineNuxtConfig({
     '/packages/django': { redirect: { to: '/packages/django/readme', statusCode: 301 } },
     '/packages/fluentcart': { redirect: { to: '/packages/fluentcart/readme', statusCode: 301 } },
     '/packages/pmpro': { redirect: { to: '/packages/pmpro/readme', statusCode: 301 } },
+    '/packages/rust': { redirect: { to: '/packages/rust/readme', statusCode: 301 } },
+    '/packages/fluent-rust': { redirect: { to: '/packages/fluent-rust/readme', statusCode: 301 } },
+    '/packages/laravel-rust': { redirect: { to: '/packages/laravel-rust/readme', statusCode: 301 } },
   },
 
   nitro: {
     preset: 'github-pages',
     prerender: {
-      routes: ['/guides', '/api-reference', '/packages/php', '/packages/fluent-php', '/packages/fluent-php/recipes/host-owns-its-tables', '/packages/laravel', '/packages/javascript', '/packages/fluent-js', '/packages/python', '/packages/fluent-python', '/packages/django', '/packages/fluentcart', '/packages/pmpro'],
+      routes: ['/guides', '/api-reference', '/packages/php', '/packages/fluent-php', '/packages/fluent-php/recipes/host-owns-its-tables', '/packages/laravel', '/packages/javascript', '/packages/fluent-js', '/packages/python', '/packages/fluent-python', '/packages/django', '/packages/fluentcart', '/packages/pmpro', '/packages/rust', '/packages/fluent-rust', '/packages/laravel-rust'],
     },
   },
 

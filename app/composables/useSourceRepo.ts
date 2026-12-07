@@ -150,6 +150,27 @@ const PACKAGE_REPOS: PackageRepo[] = [
     docsDir: 'docs',
     files: { readme: 'README.md' },
   },
+  {
+    prefix: '/packages/rust',
+    url: 'https://github.com/vatly/vatly-rust',
+    branch: 'main',
+    docsDir: 'docs/vatly-api',
+    files: { readme: 'README.md' },
+  },
+  {
+    prefix: '/packages/fluent-rust',
+    url: 'https://github.com/vatly/vatly-rust',
+    branch: 'main',
+    docsDir: 'docs/vatly-fluent',
+    files: { readme: 'README.md' },
+  },
+  {
+    prefix: '/packages/laravel-rust',
+    url: 'https://github.com/vatly/vatly-rust',
+    branch: 'main',
+    docsDir: 'docs/vatly-laravel-rust',
+    files: { readme: 'README.md' },
+  },
 ]
 
 export interface PageSource {
