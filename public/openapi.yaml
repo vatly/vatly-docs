@@ -852,6 +852,135 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         default:
           $ref: '#/components/responses/UnexpectedError'
+  /customers/{customerId}/orders:
+    get:
+      operationId: listCustomerOrders
+      summary: List customer orders
+      description: |
+        Returns a paginated list of a customer's orders, newest first, in all
+        statuses. Results are filtered by the testmode and storefront determined
+        from the API token. An unknown customer id returns an empty list.
+      tags:
+        - Customers
+        - Orders
+      parameters:
+        - $ref: '#/components/parameters/customerId'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - $ref: '#/components/parameters/endingBefore'
+      responses:
+        '200':
+          description: List of the customer's orders
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - count
+                  - links
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  count:
+                    type: integer
+                    description: Number of items in the current page
+                    example: 1
+                  links:
+                    $ref: '#/components/schemas/PaginationLinks'
+              example:
+                data:
+                  - id: order_Hn5xWqVfKm8RjTgYbUcP
+                    resource: order
+                    customerId: customer_Xk9pQrSvWm4NjLhYbUcP
+                    testmode: false
+                    metadata: {}
+                    paymentMethod: ideal
+                    createdAt: '2024-01-15T10:30:00Z'
+                    status: paid
+                    invoiceNumber: INV-2024-0001
+                    total:
+                      value: '35.09'
+                      currency: EUR
+                    subtotal:
+                      value: '29.00'
+                      currency: EUR
+                    reversedSubtotal:
+                      value: '0.00'
+                      currency: EUR
+                    refundableSubtotal:
+                      value: '29.00'
+                      currency: EUR
+                    taxSummary:
+                      - taxRate:
+                          name: VAT
+                          percentage: 21
+                          taxablePercentage: 100
+                        amount:
+                          value: '6.09'
+                          currency: EUR
+                    lines:
+                      - id: order_item_Mn6xBtPvKw2RjTgYcZaE
+                        resource: orderline
+                        discounts: []
+                        description: Pro Monthly Subscription
+                        quantity: 1
+                        basePrice:
+                          value: '29.00'
+                          currency: EUR
+                        total:
+                          value: '35.09'
+                          currency: EUR
+                        subtotal:
+                          value: '29.00'
+                          currency: EUR
+                        taxes:
+                          - taxRate:
+                              name: VAT
+                              percentage: 21
+                              taxablePercentage: 100
+                            amount:
+                              value: '6.09'
+                              currency: EUR
+                        productType: subscription
+                        productId: subscription_Hn5xWqVfKm8RjTgYbUcP
+                    discounts: []
+                    customerDetails:
+                      fullName: John Doe
+                      companyName: Acme Corp
+                      streetAndNumber: 123 Main Street
+                      city: Berlin
+                      postalCode: '10115'
+                      country: DE
+                      email: john@acme.com
+                    links:
+                      self:
+                        href: https://api.vatly.com/v1/orders/order_Hn5xWqVfKm8RjTgYbUcP
+                        type: application/json
+                      customer:
+                        href: https://api.vatly.com/v1/customers/customer_Xk9pQrSvWm4NjLhYbUcP
+                        type: application/json
+                      customerInvoice:
+                        href: https://vatly.com/invoices/order_Hn5xWqVfKm8RjTgYbUcP
+                        type: text/html
+                count: 1
+                links:
+                  self:
+                    href: https://api.vatly.com/v1/customers/customer_Xk9pQrSvWm4NjLhYbUcP/orders
+                    type: application/json
+                  next: null
+                  prev: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
   /customers/{customerId}/portal-sessions:
     post:
       operationId: createCustomerPortalSession
@@ -8389,6 +8518,90 @@ components:
             returns `422`. Creating with a known address is a recovery; moving one
             customer onto another's address is a conflict.
           example: new.email@example.com
+    TaxSummaryRate:
+      type: object
+      description: Simplified tax rate information
+      required:
+        - name
+        - percentage
+        - taxablePercentage
+      properties:
+        name:
+          type: string
+          description: Human-readable name of the tax rate
+          example: VAT
+        percentage:
+          type: number
+          description: Tax rate percentage
+          example: 21
+        taxablePercentage:
+          type: number
+          description: Percentage of the amount that is taxable
+          example: 100
+    TaxSummaryItem:
+      type: object
+      description: A single tax rate entry with its calculated amount
+      required:
+        - taxRate
+        - amount
+      properties:
+        taxRate:
+          $ref: '#/components/schemas/TaxSummaryRate'
+        amount:
+          $ref: '#/components/schemas/Money'
+          description: Tax amount for this rate
+    Discount:
+      type: object
+      description: |
+        A discount applied to an order. Amounts exclude taxes; the line's `taxes`
+        already reflect the discount.
+      required:
+        - id
+        - description
+        - discountType
+        - percentage
+        - amount
+      additionalProperties: false
+      properties:
+        id:
+          type:
+            - string
+            - 'null'
+          description: |
+            Identifies this discount on this order. Every line's share of a
+            discount and the order's entry for it carry the same id. It names one
+            application, not a reusable coupon: every order, and every subscription
+            renewal, gets new ids. `null` only on discounts applied before ids were
+            introduced.
+          example: discount_KKYYk6SohKNdSqKyHAzZJ2
+        description:
+          type:
+            - string
+            - 'null'
+          description: The label sent with the discount, if any.
+          example: Black Friday
+        discountType:
+          type:
+            - string
+            - 'null'
+          description: |
+            How the discount is defined: `percentage` or `fixed_amount`. More
+            values may be added; treat an unknown value as a discount of an
+            unknown kind. `null` only on discounts applied before it was recorded.
+          example: percentage
+        percentage:
+          type:
+            - string
+            - 'null'
+          description: |
+            The percentage taken off, as a decimal string, for a `percentage`
+            discount. `null` for a `fixed_amount` discount.
+          example: '20.00'
+        amount:
+          $ref: '#/components/schemas/Money'
+          description: |
+            The amount taken off, excluding taxes, also when the products' prices
+            include them: €10.00 off a €121.00 price at a 21% tax rate reads 8.26.
     CreatePortalSessionRequest:
       type: object
       description: |
@@ -8560,90 +8773,6 @@ components:
             - exclusive
             - inclusive
           example: inclusive
-    TaxSummaryRate:
-      type: object
-      description: Simplified tax rate information
-      required:
-        - name
-        - percentage
-        - taxablePercentage
-      properties:
-        name:
-          type: string
-          description: Human-readable name of the tax rate
-          example: VAT
-        percentage:
-          type: number
-          description: Tax rate percentage
-          example: 21
-        taxablePercentage:
-          type: number
-          description: Percentage of the amount that is taxable
-          example: 100
-    TaxSummaryItem:
-      type: object
-      description: A single tax rate entry with its calculated amount
-      required:
-        - taxRate
-        - amount
-      properties:
-        taxRate:
-          $ref: '#/components/schemas/TaxSummaryRate'
-        amount:
-          $ref: '#/components/schemas/Money'
-          description: Tax amount for this rate
-    Discount:
-      type: object
-      description: |
-        A discount applied to an order. Amounts exclude taxes; the line's `taxes`
-        already reflect the discount.
-      required:
-        - id
-        - description
-        - discountType
-        - percentage
-        - amount
-      additionalProperties: false
-      properties:
-        id:
-          type:
-            - string
-            - 'null'
-          description: |
-            Identifies this discount on this order. Every line's share of a
-            discount and the order's entry for it carry the same id. It names one
-            application, not a reusable coupon: every order, and every subscription
-            renewal, gets new ids. `null` only on discounts applied before ids were
-            introduced.
-          example: discount_KKYYk6SohKNdSqKyHAzZJ2
-        description:
-          type:
-            - string
-            - 'null'
-          description: The label sent with the discount, if any.
-          example: Black Friday
-        discountType:
-          type:
-            - string
-            - 'null'
-          description: |
-            How the discount is defined: `percentage` or `fixed_amount`. More
-            values may be added; treat an unknown value as a discount of an
-            unknown kind. `null` only on discounts applied before it was recorded.
-          example: percentage
-        percentage:
-          type:
-            - string
-            - 'null'
-          description: |
-            The percentage taken off, as a decimal string, for a `percentage`
-            discount. `null` for a `fixed_amount` discount.
-          example: '20.00'
-        amount:
-          $ref: '#/components/schemas/Money'
-          description: |
-            The amount taken off, excluding taxes, also when the products' prices
-            include them: €10.00 off a €121.00 price at a 21% tax rate reads 8.26.
     RefundItem:
       type: object
       description: An item to refund from an order
