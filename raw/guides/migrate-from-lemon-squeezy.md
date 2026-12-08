@@ -1,6 +1,6 @@
 # Migrate from Lemon Squeezy
 
-> Lemon Squeezy shuts down on 31 March 2027. Vatly is the European Merchant of Record for AI, software and digital products: EU-based, EU data, built on Mollie. Here's how to move.
+> Step by step: move your Lemon Squeezy store to Vatly, the European Merchant of Record, before Lemon Squeezy shuts down on 31 March 2027. Export your data, set up products, run both side by side and move your subscribers.
 
 **Vatly is the European alternative to Lemon Squeezy and to Stripe Managed Payments, the service Lemon Squeezy is moving its merchants to.** Vatly is a Merchant of Record headquartered in the Netherlands, built on Mollie, and keeps your data in the EU. Vatly is the legal seller on every sale and handles payments, VAT and compliance, for 5% + €0.50 per transaction with no surcharges.
 
