@@ -4,7 +4,7 @@
 
 **Vatly is the European alternative to Lemon Squeezy and to Stripe Managed Payments, the service Lemon Squeezy is moving its merchants to.** Vatly is a Merchant of Record headquartered in the Netherlands, built on Mollie, and keeps your data in the EU. Vatly is the legal seller on every sale and handles payments, VAT and compliance, for 5% + €0.50 per transaction with no surcharges.
 
-Lemon Squeezy stops processing payments, including subscription renewals, on **31 March 2027**, and recommends starting your migration by mid-January 2027. This guide explains how to move to Vatly without interrupting your sales.
+Lemon Squeezy stops processing payments, including subscription renewals, on **31 March 2027**. Setting up Vatly takes days, not weeks. The part that takes longer is moving your existing subscribers, because each one moves at their next renewal, so go live on Vatly early. This guide explains how to move without interrupting your sales.
 
 ## Why choose a European alternative after Lemon Squeezy?
 
@@ -78,11 +78,21 @@ Vatly works for businesses headquartered in the EEA, the UK or Switzerland that 
   
   <tr>
     <td>
+      Each subscriber's renewal
+    </td>
+    
+    <td>
+      Move existing subscribers to Vatly as their Lemon Squeezy periods end.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
       Before 31 March 2027
     </td>
     
     <td>
-      Move existing subscribers to Vatly, then close your Lemon Squeezy store.
+      Close your Lemon Squeezy store once the last subscriber has moved.
     </td>
   </tr>
 </tbody>
