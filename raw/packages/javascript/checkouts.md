@@ -104,7 +104,15 @@ For all fields and options, see the [Checkouts API reference](https://docs.vatly
         expired
       </code>
       
-      .
+      . A checkout stays <code>
+        created
+      </code>
+      
+       while the buyer retries after a canceled, failed or expired payment attempt; <code>
+        failed
+      </code>
+      
+       only appears on checkouts whose payment failed before the rollout on 7 December 2026.
     </td>
   </tr>
   

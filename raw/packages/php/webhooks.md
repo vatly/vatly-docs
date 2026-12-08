@@ -330,7 +330,7 @@ The `eventName` field on a delivery identifies what happened. See [`Vatly\API\Ty
     </td>
     
     <td>
-      Checkout payment failed.
+      Legacy: not created for payment attempts since the rollout on 7 December 2026, because a failed payment returns the buyer to the same checkout to try again. An older event can still arrive as a retry; keep handling it if you already do.
     </td>
   </tr>
   
@@ -342,7 +342,7 @@ The `eventName` field on a delivery identifies what happened. See [`Vatly\API\Ty
     </td>
     
     <td>
-      Checkout was canceled.
+      The buyer canceled the checkout with its own cancel button; the checkout ended unpaid. Events created before the rollout on 7 December 2026 were also sent for a cancel on the payment provider's page.
     </td>
   </tr>
   
@@ -354,7 +354,7 @@ The `eventName` field on a delivery identifies what happened. See [`Vatly\API\Ty
     </td>
     
     <td>
-      Checkout session expired.
+      The checkout expired unpaid; the checkout ended. Events created before the rollout on 7 December 2026 were also sent when a single payment attempt expired.
     </td>
   </tr>
   
@@ -1076,7 +1076,11 @@ Each webhook request includes two Vatly-specific headers.
         id
       </code>
       
-       of the underlying webhook event. Stable across retry attempts — use it as your idempotency / dedup key.
+       of the underlying webhook event, stable across retry attempts. The signature does not cover this header, so use it for logging and correlation only; dedupe on <code>
+        $event->id
+      </code>
+      
+       from the verified payload.
     </td>
   </tr>
 </tbody>
@@ -1113,8 +1117,9 @@ try {
     exit('Invalid signature');
 }
 
-// Dedupe with Vatly-Event-Id (stable across retry attempts).
-$eventId = $_SERVER['HTTP_VATLY_EVENT_ID'] ?? $event->id;
+// Dedupe on the signed event id (stable across retry attempts). The Vatly-Event-Id
+// header is not signed, so don't use it as the dedupe key.
+$eventId = $event->id;
 if (alreadyProcessed($eventId)) {
     http_response_code(200);
     exit;
@@ -1205,6 +1210,6 @@ WebhookSignatureValidator::EVENT_ID_HEADER_NAME;  // 'Vatly-Event-Id'
 
 1. **Always verify signatures** before processing webhook payloads.
 2. **Verify against the raw body**, not parsed-and-reserialised JSON.
-3. **Dedupe with Vatly-Event-Id** — retries reuse the same event id, while the signature deliberately rotates per attempt.
+3. **Dedupe on the verified payload's id** — retries reuse the same event id, while the signature deliberately rotates per attempt. The `Vatly-Event-Id` header carries the same value but is not signed, so use it for correlation only.
 4. **Return 200 quickly** to avoid timeout retries. Offload long-running work to a queue.
 5. **Log webhook events** for debugging and auditing.

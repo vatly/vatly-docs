@@ -271,10 +271,6 @@ Partial updates use `null` for no change. Persist cancellation reasons if your h
   <tr>
     <td>
       <code>
-        checkout.failed
-      </code>
-      
-      , <code>
         checkout.canceled
       </code>
       
@@ -284,7 +280,19 @@ Partial updates use `null` for no change. Persist cancellation reasons if your h
     </td>
     
     <td>
-      Retry and abandoned-cart flows.
+      Abandoned-cart flows: the checkout ended unpaid. A canceled, failed or expired payment attempt does not end the checkout (the buyer picks another method in the same checkout) and sends no checkout event. <code>
+        checkout.failed
+      </code>
+      
+       is no longer created for payment attempts since the rollout on 7 December 2026; an older event can still arrive as a retry, so keep any existing handler. Events created before that rollout also used <code>
+        checkout.canceled
+      </code>
+      
+       and <code>
+        checkout.expired
+      </code>
+      
+       for a single attempt.
     </td>
   </tr>
   

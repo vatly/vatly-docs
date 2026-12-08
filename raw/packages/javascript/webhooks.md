@@ -429,7 +429,7 @@ on [`WebhookEventName`](https://github.com/vatly/vatly-api-js/blob/main/src/webh
     </td>
     
     <td>
-      Checkout payment failed.
+      Legacy: not created for payment attempts since the rollout on 7 December 2026; a failed payment returns the buyer to the same checkout to try again. An older event can still arrive as a retry.
     </td>
   </tr>
   
@@ -445,7 +445,7 @@ on [`WebhookEventName`](https://github.com/vatly/vatly-api-js/blob/main/src/webh
     </td>
     
     <td>
-      Checkout was canceled.
+      The buyer canceled the checkout with its own cancel button; it ended unpaid. Events created before the rollout on 7 December 2026 were also sent for a cancel on the payment provider's page.
     </td>
   </tr>
   
@@ -461,7 +461,7 @@ on [`WebhookEventName`](https://github.com/vatly/vatly-api-js/blob/main/src/webh
     </td>
     
     <td>
-      Checkout session expired.
+      The checkout expired unpaid; it ended. Events created before the rollout on 7 December 2026 were also sent when a single payment attempt expired.
     </td>
   </tr>
   

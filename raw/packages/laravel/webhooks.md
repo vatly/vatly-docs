@@ -425,11 +425,7 @@ When a webhook is received, the driver's `LaravelEventDispatcher` forwards the t
         checkout.paid
       </code>
       
-       webhook is received — the hosted checkout was paid (fires before <code>
-        order.paid
-      </code>
-      
-      's enrichment GET; carries <code>
+       webhook is received — the hosted checkout was paid (carries <code>
         checkoutId
       </code>
       
@@ -449,7 +445,19 @@ When a webhook is received, the driver's `LaravelEventDispatcher` forwards the t
         metadata
       </code>
       
-      )
+      ). Webhooks are delivered and retried independently, so it can arrive before or after <code>
+        OrderPaid
+      </code>
+      
+      , and after an older <code>
+        CheckoutCanceled
+      </code>
+      
+       / <code>
+        CheckoutExpired
+      </code>
+      
+       for the same checkout; let the paid checkout win
     </td>
   </tr>
   
@@ -465,7 +473,7 @@ When a webhook is received, the driver's `LaravelEventDispatcher` forwards the t
         checkout.failed
       </code>
       
-       webhook is received — the hosted checkout's payment failed (route into a retry flow)
+       webhook is received. Legacy: Vatly no longer creates it for payment attempts since the rollout on 7 December 2026, because a failed payment returns the buyer to the same checkout to try another method. An older event can still arrive as a retry, so keep any existing listener.
     </td>
   </tr>
   
@@ -481,7 +489,7 @@ When a webhook is received, the driver's `LaravelEventDispatcher` forwards the t
         checkout.canceled
       </code>
       
-       webhook is received — the customer abandoned the hosted checkout (cart-abandonment hook)
+       webhook is received — the customer canceled the hosted checkout with its own cancel button, so the checkout ended unpaid (cart-abandonment hook). A cancel on the payment provider's page does not end the checkout and sends nothing; events created before the rollout on 7 December 2026 were also sent for that.
     </td>
   </tr>
   
@@ -497,7 +505,7 @@ When a webhook is received, the driver's `LaravelEventDispatcher` forwards the t
         checkout.expired
       </code>
       
-       webhook is received — the hosted checkout session timed out without completion
+       webhook is received — the hosted checkout expired unpaid, so the checkout ended (cart-abandonment hook). Events created before the rollout on 7 December 2026 were also sent when a single payment attempt expired.
     </td>
   </tr>
   
@@ -936,7 +944,7 @@ Before the event is dispatched, the package keeps your local tables in sync auto
 - **StoreOrderOnPaymentFailed** -- On `OrderPaymentFailed`, stores (or updates) the local `Order` row, mirroring the upstream order status verbatim.
 - **EndSubscriptionOnGracePeriodCompleted** -- On `SubscriptionCancellationGracePeriodCompleted`, stamps the actual `ends_at` onto the local subscription. Usually an idempotent re-write of what `CancelSubscriptionOnCanceled` already stored, but it self-heals a missed/out-of-order `subscription.canceled_with_grace_period` webhook (which would otherwise leave `ends_at` null and the subscription looking active forever) and corrects any drift between the scheduled and actual end.
 
-The checkout events (`CheckoutPaid` / `CheckoutFailed` / `CheckoutCanceled` / `CheckoutExpired`) ship no built-in reaction — they touch no local table. The checkout payloads carry the full Checkout resource (so they're dispatched without an enrichment GET), and there is no local checkout entity to keep in sync. Listen for them directly to drive receipt/retry/cart-abandonment UI or to flip your own application-level state. `SubscriptionCancellationGracePeriodCompleted` is likewise dispatched (on top of the reaction above) for consumers that want to flip their own application-level "fully ended" status.
+The checkout events (`CheckoutPaid` / `CheckoutFailed` / `CheckoutCanceled` / `CheckoutExpired`) ship no built-in reaction — they touch no local table. The checkout payloads carry the full Checkout resource (so they're dispatched without an enrichment GET), and there is no local checkout entity to keep in sync. Listen for them directly to drive receipt or cart-abandonment UI or to flip your own application-level state: `CheckoutPaid` for the paid checkout, `CheckoutCanceled` / `CheckoutExpired` for a checkout that ended unpaid. You don't need a retry flow: Vatly lets the buyer try another payment method in the same checkout and sends no checkout event for an unsuccessful attempt. `CheckoutFailed` only arrives for events created before the rollout on 7 December 2026. See [When a payment attempt does not succeed](https://docs.vatly.com/guides/webhooks#when-a-payment-attempt-does-not-succeed). `SubscriptionCancellationGracePeriodCompleted` is likewise dispatched (on top of the reaction above) for consumers that want to flip their own application-level "fully ended" status.
 
 ## Custom listeners
 
