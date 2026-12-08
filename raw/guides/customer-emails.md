@@ -41,7 +41,7 @@ Set your storefront name and logo in the Vatly dashboard under **Settings » Bra
     </td>
     
     <td>
-      After every successful payment: a one-off purchase, the first payment of a subscription, and every renewal. It lists the items, any discount and the VAT, and links to the invoice.
+      After every successful payment: a one-off purchase, the first payment of a subscription, and every renewal. It lists the items, any discount and the VAT, and links to the invoice. For a purchase by a consumer, it also links to the online withdrawal page for that order.
     </td>
   </tr>
   
@@ -212,6 +212,46 @@ Follow the process on your side with the `order.payment_failed` and `order.paid`
   </tr>
 </tbody>
 </table>
+
+## Withdrawals
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Email
+    </th>
+    
+    <th>
+      When it is sent
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      Withdrawal notice received
+    </td>
+    
+    <td>
+      Each time a consumer sends a withdrawal notice online, through the <strong>
+        Withdraw from contract here
+      </strong>
+      
+       button in the customer portal or through the public withdrawal page, which needs no sign-in. Also when Vatly records a notice the consumer sent another way, such as by email. It confirms receipt and repeats the notice, names Vatly B.V. as the seller, and shows the date and time the notice was received, with the timezone.
+    </td>
+  </tr>
+</tbody>
+</table>
+
+Every notice gets its own confirmation, also a repeated notice, one sent after the withdrawal period, or one for digital content whose right of withdrawal the consumer waived at checkout. The confirmation acknowledges receipt; it does not by itself confirm that the withdrawal applies.
+
+A notice sent from the public withdrawal page after looking the order up only counts once the consumer confirms it. Its confirmation email goes to the email address on the order and has a button to confirm the notice, which the customer portal also offers. Once confirmed, the notice counts from the time it was first received. A notice sent through the link in the receipt, from the customer portal, or recorded by Vatly counts at once.
+
+When a notice counts, Vatly also emails you, so you can end any access you give outside Vatly.
+
+The button appears on each consumer purchase in the customer portal during the withdrawal period: 14 days after the day of purchase, ending at midnight Amsterdam time. For a free trial that converts to a paid subscription, the period starts with the trial. It does not appear on renewals or on purchases with a verified VAT number. On the public withdrawal page, customers find their order by email address and invoice number, or for a free trial by order or subscription ID. The order shows **Withdrawal notice received** in your dashboard with the time of the earliest notice. A withdrawal does not refund the order or cancel a subscription automatically.
 
 ## Customer portal
 
