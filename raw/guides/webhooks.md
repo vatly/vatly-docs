@@ -93,15 +93,19 @@ Every request also carries two headers you should use:
     </td>
     
     <td>
-      The event's ID (also in the body as <code>
+      The event's ID, the same value as <code>
         id
       </code>
       
-      ). It is <strong>
+       in the body. It is <strong>
         stable across retries
       </strong>
       
-      , so use it as the key to deduplicate deliveries.
+      . The signature does not cover this header, so use it for logging and correlation only, and deduplicate on the <code>
+        id
+      </code>
+      
+       from the verified body.
     </td>
   </tr>
 </tbody>
@@ -109,7 +113,7 @@ Every request also carries two headers you should use:
 
 <note>
 
-Respond with a `2xx` status as soon as you've stored the event, and do any heavy work asynchronously. The same event may arrive more than once, so deduplicate on `Vatly-Event-Id`. See [Delivery and retries](#delivery-and-retries) for how failed deliveries are handled.
+Respond with a `2xx` status as soon as you've stored the event, and do any heavy work asynchronously. The same event may arrive more than once, so deduplicate on the event's `id` from the verified body. See [Delivery and retries](#delivery-and-retries) for how failed deliveries are handled.
 
 </note>
 
@@ -117,13 +121,13 @@ Respond with a `2xx` status as soon as you've stored the event, and do any heavy
 
 A delivery counts as **successful** only when your endpoint returns a `2xx` status. **Anything else is a failed delivery:** a non-`2xx` status, a connection Vatly can't establish, or a response that doesn't arrive before Vatly's delivery timeout. Vatly retries a failed delivery with backoff, so a transient problem on your side (a deploy, a brief outage, a slow dependency) recovers on its own once your endpoint is healthy again.
 
-Every retry carries the **same Vatly-Event-Id** and a **fresh Vatly-Signature**. So deduplicate on the event ID (a retried delivery is the same event, not a new one) and verify the signature on every attempt independently.
+Every retry carries the **same event id** (in the body and in `Vatly-Event-Id`) and a **fresh Vatly-Signature**. So deduplicate on the `id` from the verified body (a retried delivery is the same event, not a new one) and verify the signature on every attempt independently.
 
-The exact timeout and retry cadence, how long Vatly waits for a response, how many attempts it makes, and over what total window, are operational details Vatly tunes over time, so they aren't pinned here. Integrate against the behavior rather than specific numbers: trust the retries, deduplicate on `Vatly-Event-Id`, and your integration keeps working if those values change.
+The exact timeout and retry cadence, how long Vatly waits for a response, how many attempts it makes, and over what total window, are operational details Vatly tunes over time, so they aren't pinned here. Integrate against the behavior rather than specific numbers: trust the retries, deduplicate on the event's `id`, and your integration keeps working if those values change.
 
 <tip>
 
-**Don't race the timeout by doing your work before you answer.** If you run heavy processing before returning `2xx`, a slow run can blow past the timeout, Vatly counts the delivery as failed, and you get a retry for work you already did. Acknowledge first: store the event (or enqueue its `Vatly-Event-Id`), return `2xx` right away (aim for within a second or two), then do the real work asynchronously. A fast acknowledgement stays comfortably inside any timeout no matter how heavy the downstream work is, and because retries deduplicate on `Vatly-Event-Id`, a crash between acknowledging and processing is safe to recover from.
+**Don't race the timeout by doing your work before you answer.** If you run heavy processing before returning `2xx`, a slow run can blow past the timeout, Vatly counts the delivery as failed, and you get a retry for work you already did. Acknowledge first: store the event (or enqueue its `id`), return `2xx` right away (aim for within a second or two), then do the real work asynchronously. A fast acknowledgement stays comfortably inside any timeout no matter how heavy the downstream work is, and because retries deduplicate on the event's `id`, a crash between acknowledging and processing is safe to recover from.
 
 </tip>
 
@@ -165,7 +169,11 @@ The `eventName` field identifies what happened. The available events are listed 
     </td>
     
     <td>
-      A checkout payment failed.
+      Legacy: not created for payment attempts since the rollout on 7 December 2026, because a failed payment now returns the buyer to the same checkout to try again (see <a href="#when-a-payment-attempt-does-not-succeed">
+        When a payment attempt does not succeed
+      </a>
+      
+      ). An older event can still arrive as a retry; keep handling it if you already do.
     </td>
   </tr>
   
@@ -177,7 +185,11 @@ The `eventName` field identifies what happened. The available events are listed 
     </td>
     
     <td>
-      A checkout was canceled.
+      The buyer canceled the checkout with the checkout's own cancel button. The checkout has ended. Events created before the rollout on 7 December 2026 were also sent for a cancel on the payment provider's page (see <a href="#events-sent-before-the-7-december-2026-rollout">
+        Events sent before the 7 December 2026 rollout
+      </a>
+      
+      ).
     </td>
   </tr>
   
@@ -189,7 +201,11 @@ The `eventName` field identifies what happened. The available events are listed 
     </td>
     
     <td>
-      A checkout session expired.
+      The checkout expired without being paid. The checkout has ended. Events created before the rollout on 7 December 2026 were also sent for an expired payment attempt (see <a href="#events-sent-before-the-7-december-2026-rollout">
+        Events sent before the 7 December 2026 rollout
+      </a>
+      
+      ).
     </td>
   </tr>
   
@@ -707,7 +723,7 @@ A few events put extra structure in the payload worth calling out.
 
 **subscription.update_scheduled** carries the subscription's *current* state in `object`, plus the future target values in `object.scheduledUpdate` (`subscriptionPlanId`, `name`, `description`, `basePrice`, `quantity`, `interval`, `intervalCount`, `effectiveAt`). The same `scheduledUpdate` object is also returned on the subscription resource by the REST API, so you can reconcile a pending change at any time without relying on this once-delivered event. When that scheduled change takes effect at renewal, Vatly sends `subscription.updated` with `reason: updated_on_renewal`; an immediate change instead arrives as `subscription.updated` with `reason: updated_immediately`. In both cases the delivered `object` already reflects the new values and has no pending `scheduledUpdate`.
 
-**subscription.updated and the reason field.** This event fires for three distinct causes, told apart by the envelope's `reason`: `updated_immediately`, `updated_on_renewal`, or `renewed`. A renewal that also applies a scheduled change therefore emits *two* events (`subscription.updated` with `reason: updated_on_renewal` when the change takes effect, then `subscription.updated` with `reason: renewed` once the renewal is paid), each with its own stable `Vatly-Event-Id`. Test-mode renewals, including fast-forwarded ones, emit these too. New `reason` values may be added; treat an unknown one as a generic change and re-read the subscription from `object`.
+**subscription.updated and the reason field.** This event fires for three distinct causes, told apart by the envelope's `reason`: `updated_immediately`, `updated_on_renewal`, or `renewed`. A renewal that also applies a scheduled change therefore emits *two* events (`subscription.updated` with `reason: updated_on_renewal` when the change takes effect, then `subscription.updated` with `reason: renewed` once the renewal is paid), each with its own stable event `id`. Test-mode renewals, including fast-forwarded ones, emit these too. New `reason` values may be added; treat an unknown one as a generic change and re-read the subscription from `object`.
 
 If a renewal payment settles after the subscription has ended, Vatly sends `order.paid` but does not report the subscription as renewed. When a mixed order includes lines canceled before the payment started, those lines are automatically refunded, with the usual refund events and credit note. A payment that started before cancellation is not automatically refunded by this rule.
 
@@ -760,6 +776,24 @@ Previously deferred below-minimum amounts are an exception: they can be collecte
   }
 }
 ```
+
+## When a payment attempt does not succeed
+
+A buyer can cancel on the payment provider's page, have a payment fail, or let a payment page expire. None of these end the checkout. Vatly sends the buyer back to the same checkout, shows a short message and lets them choose a payment method again, as often as they need while the checkout is open. Vatly sends no webhook for an unsuccessful attempt, and the checkout keeps the status `created`. A retry does not extend the checkout: its `expiresAt` stays the same.
+
+The checkout ends only when:
+
+- it is paid: `checkout.paid`;
+- the buyer cancels it with the checkout's own cancel button: `checkout.canceled`, and the buyer goes to your `redirectUrlCanceled`;
+- it expires unpaid: `checkout.expired`.
+
+For a checkout that charges the buyer for a sale, a buyer who tried several payment methods before paying produces one `checkout.paid` and no checkout event for the attempts that did not succeed. The other events for the purchase, such as `order.paid` and `subscription.started`, are sent as usual, and any delivery can be retried, so keep deduplicating on the event's `id`. If two attempts of such a checkout are both paid, for example in two browser tabs, the first one pays the checkout and Vatly refunds the other automatically. This does not cover payment-method-verification checkouts or any checkout that includes a free trial and whose amount due now is below Vatly's minimum payment amount, including when it contains a paid item. There each paid attempt can send its own `checkout.paid`, and Vatly does not refund the extra one automatically. So handle `checkout.paid` idempotently per checkout `id`, not only per event. In the rare case that a payment completes after the checkout was canceled or expired, Vatly still books the sale and sends `checkout.paid`, so let a later `checkout.paid` win over an earlier `checkout.canceled` or `checkout.expired`.
+
+While an earlier payment attempt may still complete, for example a payment page the buyer left open in another tab, Vatly waits for it: the checkout does not offer its cancel button, and the checkout can stay `created` after its `expiresAt` until that payment is final. So decide that a buyer abandoned the checkout from `checkout.canceled`, `checkout.expired` or the checkout's `status`, not from a timer based on `expiresAt`. For abandoned-cart or win-back flows, use `checkout.canceled` and `checkout.expired`.
+
+### Events sent before the 7 December 2026 rollout
+
+Before the rollout on 7 December 2026 an unsuccessful payment attempt ended the checkout: Vatly sent `checkout.failed` for a failed payment, and `checkout.canceled` or `checkout.expired` when the buyer canceled on the payment provider's page or the payment expired there. Vatly no longer creates these events for payment attempts, but one created before the rollout can still be delivered as a retry, with its original event `id`. Keep your existing `checkout.failed` handler and your deduplication, and treat such an older `checkout.canceled` or `checkout.expired` as what it meant then: that checkout ended unpaid.
 
 ## Handling failed subscription payments
 

@@ -346,7 +346,23 @@ Below you'll find all properties for the Vatly Checkout API resource.
         expired
       </code>
       
-      .
+      . A checkout stays <code>
+        created
+      </code>
+      
+       while the buyer retries after a canceled, failed or expired payment attempt (see <a href="/guides/webhooks#when-a-payment-attempt-does-not-succeed">
+        When a payment attempt does not succeed
+      </a>
+      
+      ). <code>
+        canceled
+      </code>
+      
+       means the buyer used the checkout's own cancel button; before the rollout on 7 December 2026 it was also set by a cancel on the payment provider's page. <code>
+        failed
+      </code>
+      
+       only appears on checkouts whose payment failed before the rollout on 7 December 2026.
     </td>
   </tr>
   
@@ -364,7 +380,19 @@ Below you'll find all properties for the Vatly Checkout API resource.
     </td>
     
     <td>
-      When this checkout will expire (ISO 8601 format).
+      When this checkout will expire (ISO 8601 format). A payment retry does not move it. Expiry waits for any payment attempt that may still complete, so the checkout can stay <code>
+        created
+      </code>
+      
+       after this time; treat <code>
+        checkout.expired
+      </code>
+      
+       or the <code>
+        status
+      </code>
+      
+      , not this time, as the end of the checkout.
     </td>
   </tr>
   
