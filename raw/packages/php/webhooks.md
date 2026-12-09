@@ -54,7 +54,11 @@ The `eventName` field on a delivery identifies what happened. See [`Vatly\API\Ty
         payment_failure
       </code>
       
-       when payment recovery for the unpaid order was exhausted, otherwise <code>
+       when payment recovery for the unpaid order was exhausted, <code>
+        subscription_canceled
+      </code>
+      
+       when every subscription an unstarted renewal order would bill has ended, otherwise <code>
         null
       </code>
       
@@ -250,11 +254,35 @@ The `eventName` field on a delivery identifies what happened. See [`Vatly\API\Ty
     </td>
     
     <td>
-      A subscription changed immediately (plan, price, interval or quantity). <code>
+      A subscription changed. <code>
         object
       </code>
       
-       is the subscription with its new values.
+       is the subscription with its new values, and the envelope's <code>
+        reason
+      </code>
+      
+       says why: <code>
+        updated_immediately
+      </code>
+      
+       (a plan, price, interval or quantity change took effect right away), <code>
+        updated_on_renewal
+      </code>
+      
+       (a scheduled change took effect at a renewal) or <code>
+        renewed
+      </code>
+      
+       (a renewal payment was confirmed). <code>
+        SubscriptionUpdated->reason
+      </code>
+      
+       carries it; see <code>
+        Vatly\API\Types\SubscriptionUpdateReason
+      </code>
+      
+      . More reasons may be added.
     </td>
   </tr>
   

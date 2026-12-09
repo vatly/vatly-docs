@@ -134,7 +134,19 @@ Below you'll find all properties for the Vatly Order resource.
         payment_failure
       </code>
       
-       when payment recovery for this unpaid order was exhausted. <code>
+       when payment recovery for this unpaid order was exhausted, or <code>
+        subscription_canceled
+      </code>
+      
+       when every subscription an unstarted renewal order would bill has ended (<code>
+        CancellationReason::PAYMENT_FAILURE
+      </code>
+      
+      , <code>
+        CancellationReason::SUBSCRIPTION_CANCELED
+      </code>
+      
+      ). More values may be added. <code>
         null
       </code>
       

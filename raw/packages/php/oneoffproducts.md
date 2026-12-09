@@ -142,7 +142,7 @@ Below you'll find all properties for the Vatly One-Off Product resource.
         inclusive
       </code>
       
-       (B2C; price already includes tax). Immutable after creation. See <code>
+       (B2C; price already includes tax). Changeable with an update until the product is first sold, fixed after that. See <code>
         Vatly\API\Types\TaxBehavior
       </code>
       
@@ -513,7 +513,7 @@ you can trial checkout immediately.
         inclusive
       </code>
       
-      . Immutable after creation.
+      . Changeable with an update until the product is first sold, fixed after that.
     </td>
   </tr>
 </tbody>

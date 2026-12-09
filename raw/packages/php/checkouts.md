@@ -578,11 +578,11 @@ Create a new hosted checkout for your customer.
         country
       </code>
       
-      , <code>
-        email
+      ). Send only these fields; Vatly will start rejecting other fields with <code>
+        422
       </code>
       
-      ). A supplied <code>
+      . A supplied <code>
         country
       </code>
       
@@ -855,9 +855,9 @@ If you omit `idempotencyKey`, the SDK generates an `Idempotency-Key` header auto
 
 ### Product items
 
-Each entry in `products` references a product you have **already created in the Vatly dashboard** — there is no API endpoint to create products on the fly. The `id` is either a `one_off_product_…` or `subscription_plan_…` id.
+Each entry in `products` references a product you have already created, in the [Vatly dashboard](https://my.vatly.com) or with [`oneOffProducts->create()`](/packages/php/oneoffproducts) or [`subscriptionPlans->create()`](/packages/php/subscriptionplans). The `id` is either a `one_off_product_…` or `subscription_plan_…` id.
 
-To charge an amount other than the product's dashboard price, set a `price` override (a `Money` object). To start a subscription plan with a trial, set `trialDays` to at least `1`; omit it or pass `null` for no trial. A `trialDays` below `1` throws an `ApiException` before the request is sent, and a `trialDays` on a one-off product returns `422`. For the full list of accepted item fields and their validation rules, see the `CheckoutProduct` schema in the [OpenAPI spec](https://docs.vatly.com/openapi.yaml).
+To charge an amount other than the product's own price, set a `price` override (a `Money` array in `EUR`). To discount one product, set its own `discounts`; see [Discounts](#discounts). To start a subscription plan with a trial, set `trialDays` to at least `1`; omit it or pass `null` for no trial. A `trialDays` below `1` throws an `ApiException` before the request is sent, and a `trialDays` on a one-off product returns `422`. For the full list of accepted item fields and their validation rules, see the `CheckoutProduct` schema in the [OpenAPI spec](https://docs.vatly.com/openapi.yaml).
 
 ```php
 // Override the price of a pre-configured product at checkout time.
@@ -916,7 +916,31 @@ $checkout = $vatly->checkouts->create([
 ]);
 ```
 
-The resulting order and its lines list the discount under `discounts`; see [Discounts on the order](/packages/php/orders#discount-properties).
+#### A discount on one product
+
+Each product item takes its own `discounts`, with the same shape and at most one entry. A percentage is taken of the product's line (price × quantity), and a fixed `amount` comes off the whole line, not off each unit; it must be below the line's amount, on the product's own price basis. Like a checkout discount, it reduces the product's first payment only, and a product priced at 0 cannot take one.
+
+Product discounts apply first, and the checkout's own `discounts` then apply to what they leave: €10.00 off a €100.00 product and then 10% off the checkout charges €81.00.
+
+```php
+$checkout = $vatly->checkouts->create([
+    'products' => [
+        [
+            'id' => 'one_off_product_Vr8kQdFhSrG4Y3DnfsdqH',
+            'discounts' => [
+                ['description' => 'Launch offer', 'amount' => ['value' => '10.00', 'currency' => 'EUR']],
+            ],
+        ],
+    ],
+    'discounts' => [
+        ['description' => 'Black Friday', 'percentage' => 10],
+    ],
+    'redirectUrlSuccess' => 'https://example.com/success',
+    'redirectUrlCanceled' => 'https://example.com/canceled',
+]);
+```
+
+The resulting order and its lines list every discount under `discounts`; see [Discounts on the order](/packages/php/orders#discount-properties).
 
 ## Retrieve a checkout
 

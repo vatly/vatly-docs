@@ -142,7 +142,7 @@ Below you'll find all properties for the Vatly Subscription Plan resource.
         inclusive
       </code>
       
-       (B2C). Immutable after creation. See <code>
+       (B2C). Changeable with an update until the plan is first sold, fixed after that. See <code>
         Vatly\API\Types\TaxBehavior
       </code>
       
@@ -588,7 +588,7 @@ checkouts; a plan created with a `test_` token is auto-approved (`active`).
         inclusive
       </code>
       
-      . Immutable after creation.
+      . Changeable with an update until the plan is first sold, fixed after that.
     </td>
   </tr>
 </tbody>
