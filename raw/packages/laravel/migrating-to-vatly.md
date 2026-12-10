@@ -2,11 +2,11 @@
 
 > You don't swap a Merchant of Record overnight.
 
-You don't swap a Merchant of Record overnight. The payment mandate for every active customer
-lives with your *current* seller of record, and the only way to move a customer is to have them
-re-authorize at the new one. So in practice you run two billing stacks side by side for a while:
-existing customers keep paying through the old provider until they re-subscribe, new signups go
-straight to Vatly, and you retire the old integration once the tail has migrated.
+You don't swap a Merchant of Record overnight. The payment mandate for every active customer lives
+with your *current* seller of record. Customers move by re-subscribing at Vatly, or we help you
+migrate their existing mandates (see step 5 below). In practice you run two billing stacks side by
+side for a while: existing customers keep paying through the old provider until they move, new
+signups go straight to Vatly, and you retire the old integration once the tail has migrated.
 
 This is the integration playbook for exactly that — adding Vatly beside an existing Cashier-style
 integration ([Stripe](https://laravel.com/docs/12.x/billing) /
@@ -620,30 +620,45 @@ provider sync into their own tables. Listen for Vatly events on Laravel's event 
 use Vatly\API\Webhooks\Events\SubscriptionStarted;
 
 Event::listen(SubscriptionStarted::class, function (SubscriptionStarted $event) {
-    // a customer is now live on Vatly — safe to wind down their legacy subscription
+    // a customer is now subscribed on Vatly (possibly on a trial): safe to wind down their legacy subscription
 });
 ```
 
-### 5. Migrate a customer: the re-authorization flow
+### 5. Migrate a customer
 
-A MoR mandate belongs to the legal seller — your old provider's mandate is theirs, Vatly's is
-Vatly's. You **cannot** transfer a mandate between Merchants of Record; the customer has to
-authorize payment at the new seller. So a migration is a re-subscribe, sequenced to avoid both a
-double charge and a gap in access:
+You can move a customer in two ways: they re-subscribe at Vatly, or, where their payment method
+allows it, we help you migrate their existing payment mandate.
 
-1. Show the legacy-active customer a "move to Vatly" prompt (a re-authentication, in plain
-language: "confirm your payment details to switch").
-2. They complete a fresh Vatly checkout — `vatlySubscribe()->toPlan(...)->create()` — which
-creates the new mandate at Vatly.
+#### Re-subscribe at Vatly
+
+The customer authorizes payment at Vatly once, with a trial that runs until their paid period at
+the old provider ends, so they are never billed twice and never lose access:
+
+1. Show the legacy-active customer a "move to Vatly" prompt (in plain language: "confirm your
+payment details to switch").
+2. They complete a fresh Vatly checkout whose first charge falls after their paid period ends:
+`vatlySubscribe()->toPlan(...)->withTrialEndsAt($legacyPeriodEnd)->create()`, where
+`$legacyPeriodEnd` is their current period end at the old provider (leave out the trial if it
+has already passed). This creates the new mandate at Vatly. Depending on the payment method,
+the customer may pay a small amount to verify it; the checkout shows the amount, and whether
+it's refunded, before they pay.
 3. On return, `claimVatlyCustomerFromReturn($request)` links the new Vatly customer to the user
 (guest-checkout and multi-tab safe).
 4. **When Vatly's SubscriptionStarted webhook lands** — not before — cancel the legacy
-subscription at period end (`$user->subscription()->cancel()` on the legacy trait) so the
-customer is never double-billed and never loses access mid-period.
+subscription at period end (`$user->subscription()->cancel()` on the legacy trait). The Vatly
+subscription is on its trial at that point, so don't wait for its first payment.
 5. Flip `billing_provider` to `vatly`.
 
-Order matters: start Vatly only after the customer opts in (no surprise charge), cancel legacy
-only after Vatly is active (no service gap).
+Order matters: start Vatly only after the customer opts in (no surprise charge), and cancel
+legacy only after `SubscriptionStarted` (no service gap).
+
+#### Moving existing mandates
+
+We can help migrate your customers' existing PayPal, SEPA Direct Debit and credit card mandates to
+Vatly, so they don't have to enter their payment details again. From Lemon Squeezy, only card
+subscriptions can move; PayPal subscribers there re-subscribe. If you'd like to move mandates
+rather than have every customer re-subscribe, [contact us](mailto:hello@vatly.com) before you
+start and we'll plan the move with you.
 
 ---
 
