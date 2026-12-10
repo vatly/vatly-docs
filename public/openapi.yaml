@@ -780,6 +780,7 @@ paths:
                 metadata:
                   userId: user_Qp8kNvBxKw7RjTgYcZaE
                 newsletterConsent:
+                  source: checkout
                   givenAt: '2026-12-03T09:14:03+00:00'
                   orderId: order_Hn5xWqVfKm8RjTgYbUcP
                   locale: en
@@ -8582,10 +8583,19 @@ components:
       type: object
       description: |
         A newsletter consent the customer gave by ticking the unticked box at
-        checkout, exactly as it was shown. Vatly keeps the statement only for a
-        paid order, and only since it started recording the wording in November
-        2026; a box ticked before then is not reported.
+        checkout. `source` says how Vatly knows what the customer saw:
+        - `checkout`: the checkout recorded the statement as it was shown
+          (orders paid from 20 November 2026).
+        - `reconstructed`: the order was paid before the checkout recorded the
+          statement, and Vatly rebuilt the wording from the version of the
+          checkout that was live when the box was ticked. When that wording
+          cannot be established reliably, `locale`, `text` and `textSha256` are
+          `null`, but the customer did tick the box on that order.
+        Before 20 November 2026 the box did not name your storefront as the
+        sender, so check whether a reconstructed consent is enough for your
+        mailing before you rely on it.
       required:
+        - source
         - givenAt
         - orderId
         - locale
@@ -8593,6 +8603,13 @@ components:
         - textSha256
       additionalProperties: false
       properties:
+        source:
+          type: string
+          enum:
+            - checkout
+            - reconstructed
+          description: Whether the checkout recorded the statement (`checkout`) or Vatly rebuilt it afterwards (`reconstructed`). New values may be added.
+          example: checkout
         givenAt:
           type: string
           format: date-time
@@ -8603,16 +8620,22 @@ components:
           description: The order on which the customer ticked the box.
           example: order_Hn5xWqVfKm8RjTgYbUcP
         locale:
-          type: string
-          description: The language of the checkout the customer saw.
+          type:
+            - string
+            - 'null'
+          description: The language of the statement the customer saw; `null` when a reconstructed wording could not be established.
           example: en
         text:
-          type: string
-          description: The statement next to the box, exactly as the customer saw it.
+          type:
+            - string
+            - 'null'
+          description: The statement next to the box, as the customer saw it; `null` when a reconstructed wording could not be established.
           example: Acme can email me product news and offers. I can unsubscribe at any time.
         textSha256:
-          type: string
-          description: SHA-256 of `text`, as lowercase hexadecimal, to compare statements.
+          type:
+            - string
+            - 'null'
+          description: SHA-256 of `text`, as lowercase hexadecimal, to compare statements; `null` when `text` is.
           pattern: ^[0-9a-f]{64}$
           example: 8e7c05bf4ed4184dd8f8e04b0b2938bf165a6893cc63d4ae618bcd30fdfc7cdf
     UpdateCustomerRequest:
