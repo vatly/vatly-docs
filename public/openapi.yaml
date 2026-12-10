@@ -4760,6 +4760,8 @@ webhooks:
         An order was canceled. `object` is the Order. When payment recovery for
         an unpaid order is exhausted, the order is canceled and carries
         `cancellationReason: payment_failure`.
+        An unstarted renewal order whose subscriptions have all ended carries
+        `cancellationReason: subscription_canceled`.
       tags:
         - Webhook Events
       parameters:
@@ -5016,7 +5018,10 @@ webhooks:
           `subscription.update_scheduled`) took effect at a renewal. Sent at
           renewal time, before the renewal is paid.
         - `renewed`: a renewal payment was confirmed, so `renewedAt` and
-          `renewedUntil` moved. Sent once per renewal.
+          `renewedUntil` moved. Sent once per renewal. A payment that settles
+          after the subscription ended sends `order.paid`, but does not report
+          the subscription as renewed. Any automatic refund sends the usual
+          refund events.
 
         A renewal that applies a scheduled change therefore sends two events:
         `updated_on_renewal` at renewal, then `renewed` once it is paid. Each has
@@ -6277,6 +6282,33 @@ components:
           example: 14
         metadata:
           $ref: '#/components/schemas/Metadata'
+        discounts:
+          type:
+            - array
+            - 'null'
+          description: |
+            Discounts on this product alone. At most one entry for now; a second
+            returns a `422`. A percentage is taken of the product's line (price ×
+            quantity), and a fixed `amount` is taken off the whole line, not off
+            each unit. A fixed amount must be below the line's amount, on the
+            product's own price basis.
+
+            It reduces the product's first payment only; renewals are charged the
+            full price. On a subscription on trial, that is its first payment
+            after the trial. A product priced at 0 cannot take a discount.
+
+            Product discounts apply first. The checkout's own `discounts` then
+            apply to what they leave: €10.00 off a €100.00 product and then 10%
+            off the checkout charges €81.00.
+
+            The resulting order line lists the discount under `discounts`, and
+            the order lists it with the others.
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/CheckoutDiscount'
+          example:
+            - description: Launch offer
+              percentage: 10
     CreateCheckoutRequest:
       type: object
       description: Request body for creating a new checkout
@@ -6382,6 +6414,11 @@ components:
             size would be, keeping at least the smallest unit payable today. On
             tax-inclusive prices a fixed amount includes taxes, on today's lines
             and on the first payment after a trial alike.
+
+            With discounts on its products (`products[].discounts`), those apply
+            first and this discount applies to what they leave, spread over each
+            product's remaining amount. A fixed amount must then be below that
+            remaining subtotal.
 
             The resulting order and its lines list the discount under `discounts`.
           maxItems: 1
@@ -7047,8 +7084,10 @@ components:
             Why the order was canceled. Null unless the status is `canceled`, and null
             for orders canceled before this field existed.
             - `payment_failure` - Payment recovery for this unpaid order was exhausted
+            - `subscription_canceled` - All subscriptions billed by this unstarted renewal order ended
           enum:
             - payment_failure
+            - subscription_canceled
             - null
           example: null
         invoiceNumber:
