@@ -167,6 +167,32 @@ Below you'll find all properties for the Vatly Customer API resource.
   <tr>
     <td>
       <code>
+        newsletterConsent
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        object | null
+      </code>
+    </td>
+    
+    <td>
+      The latest consent the customer gave to receive your product news and offers, or <code>
+        null
+      </code>
+      
+      . See <a href="#newsletter-consent">
+        Newsletter consent
+      </a>
+      
+      .
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
         links
       </code>
     </td>
@@ -187,6 +213,132 @@ Below you'll find all properties for the Vatly Customer API resource.
   </tr>
 </tbody>
 </table>
+
+### Newsletter consent
+
+The checkout shows the customer an unticked box: "Acme can email me product news and offers. I can unsubscribe at any time.", with your storefront's name. When the customer ticks it and pays, `newsletterConsent` records what they agreed to, so you can add them to your own mailing list and show what they saw.
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Name
+    </th>
+    
+    <th>
+      Type
+    </th>
+    
+    <th>
+      Description
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        givenAt
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string
+      </code>
+    </td>
+    
+    <td>
+      When the order on which the customer ticked the box was paid (ISO 8601 format).
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        orderId
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string
+      </code>
+    </td>
+    
+    <td>
+      The order on which the customer ticked the box.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        locale
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string
+      </code>
+    </td>
+    
+    <td>
+      The language of the checkout the customer saw, such as <code>
+        en
+      </code>
+      
+      .
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        text
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string
+      </code>
+    </td>
+    
+    <td>
+      The statement next to the box, exactly as the customer saw it.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        textSha256
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        string
+      </code>
+    </td>
+    
+    <td>
+      SHA-256 of <code>
+        text
+      </code>
+      
+      , as lowercase hexadecimal, to compare statements.
+    </td>
+  </tr>
+</tbody>
+</table>
+
+It is the most recent consent for your storefront. A later checkout where the customer leaves the box unticked does not withdraw it. A checkout you create for a customer with a consent, by passing `customerId`, does not show the box again. Vatly does not know when a customer unsubscribes from your mailing list, so honour unsubscribes in your mailing tool. Vatly began recording the statement in November 2026; a box ticked before then is not reported.
+
+To hear about a new consent without polling, subscribe a webhook endpoint to [`customer.newsletter_consent_given`](/guides/webhooks#event-types).
 
 ---
 
@@ -332,6 +484,7 @@ $customers = $vatly->customers->page(['email' => 'john.doe@example.com']);
       "metadata": {
         "userId": "user_Qp8kNvBxKw7RjTgYcZaE"
       },
+      "newsletterConsent": null,
       "links": {
         "self": {
           "href": "https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE",
@@ -347,6 +500,7 @@ $customers = $vatly->customers->page(['email' => 'john.doe@example.com']);
       "name": "Jane Smith",
       "createdAt": "2024-01-10T08:15:00Z",
       "metadata": {},
+      "newsletterConsent": null,
       "links": {
         "self": {
           "href": "https://api.vatly.com/v1/customers/customer_Lp3mNvBxKw7RjTgYcZaE",
@@ -563,6 +717,7 @@ $vatly->customers->create([
   "metadata": {
     "userId": "user_Qp8kNvBxKw7RjTgYcZaE"
   },
+  "newsletterConsent": null,
   "links": {
     "self": {
       "href": "https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE",
@@ -606,6 +761,13 @@ $vatly->customers->get('customer_7kBmRtPvXw2NjLhYcZaE');
   "createdAt": "2024-01-15T10:30:00Z",
   "metadata": {
     "userId": "user_Qp8kNvBxKw7RjTgYcZaE"
+  },
+  "newsletterConsent": {
+    "givenAt": "2026-12-03T09:14:03+00:00",
+    "orderId": "order_Hn5xWqVfKm8RjTgYbUcP",
+    "locale": "en",
+    "text": "Acme can email me product news and offers. I can unsubscribe at any time.",
+    "textSha256": "8e7c05bf4ed4184dd8f8e04b0b2938bf165a6893cc63d4ae618bcd30fdfc7cdf"
   },
   "links": {
     "self": {
@@ -716,6 +878,7 @@ $customer = $vatly->customers->update('customer_7kBmRtPvXw2NjLhYcZaE', [
   "metadata": {
     "userId": "user_Qp8kNvBxKw7RjTgYcZaE"
   },
+  "newsletterConsent": null,
   "links": {
     "self": {
       "href": "https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE",

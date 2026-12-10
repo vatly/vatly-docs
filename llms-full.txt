@@ -1251,6 +1251,7 @@ The `eventName` field identifies what happened. The available events are listed 
 | `checkout.failed`                                  | Legacy: not created for payment attempts since the rollout on 7 December 2026, because a failed payment now returns the buyer to the same checkout to try again (see [When a payment attempt does not succeed](https://docs.vatly.com/#when-a-payment-attempt-does-not-succeed)). An older event can still arrive as a retry; keep handling it if you already do.                                                                                                                                                                                                                                                                                                                               |
 | `checkout.canceled`                                | The buyer canceled the checkout with the checkout's own cancel button. The checkout has ended. Events created before the rollout on 7 December 2026 were also sent for a cancel on the payment provider's page (see [Events sent before the 7 December 2026 rollout](https://docs.vatly.com/#events-sent-before-the-7-december-2026-rollout)).                                                                                                                                                                                                                                                                                                                                                  |
 | `checkout.expired`                                 | The checkout expired without being paid. The checkout has ended. Events created before the rollout on 7 December 2026 were also sent for an expired payment attempt (see [Events sent before the 7 December 2026 rollout](https://docs.vatly.com/#events-sent-before-the-7-december-2026-rollout)).                                                                                                                                                                                                                                                                                                                                                                                             |
+| `customer.newsletter_consent_given`                | A customer ticked the newsletter box at checkout and the order was paid. `object` is the [Customer](https://docs.vatly.com/api-reference/customers#newsletter-consent), whose `newsletterConsent` holds the statement the customer saw. Use it to add the customer to your own mailing list. A checkout where the box stays unticked sends nothing and does not withdraw an earlier consent.                                                                                                                                                                                                                                                                                                    |
 | `order.paid`                                       | An order payment was successful.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `order.canceled`                                   | An order was canceled. When payment recovery for an unpaid order is exhausted, that order is canceled and carries `cancellationReason: payment_failure`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `order.chargeback_received`                        | A chargeback was received for an order.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -1284,7 +1285,7 @@ The `eventName` field identifies what happened. The available events are listed 
 
 A few events put extra structure in the payload worth calling out.
 
-**`object` is the affected resource,** keyed by its own `resource` field (`order`, `chargeback`, `refund`, `subscription`, `checkout`, `one_off_product`, `subscription_plan`, or `webhook`). For chargeback events this differs from `entityType`: `order.chargeback_received` and `order.chargeback_reversed` carry `entityType: order` (the order the chargeback belongs to), but the `object` itself is a Chargeback.
+**`object` is the affected resource,** keyed by its own `resource` field (`order`, `chargeback`, `refund`, `subscription`, `checkout`, `customer`, `one_off_product`, `subscription_plan`, or `webhook`). For chargeback events this differs from `entityType`: `order.chargeback_received` and `order.chargeback_reversed` carry `entityType: order` (the order the chargeback belongs to), but the `object` itself is a Chargeback.
 
 **`subscription.update_scheduled`** carries the subscription's *current* state in `object`, plus the future target values in `object.scheduledUpdate` (`subscriptionPlanId`, `name`, `description`, `basePrice`, `quantity`, `interval`, `intervalCount`, `effectiveAt`). The same `scheduledUpdate` object is also returned on the subscription resource by the REST API, so you can reconcile a pending change at any time without relying on this once-delivered event. When that scheduled change takes effect at renewal, Vatly sends `subscription.updated` with `reason: updated_on_renewal`; an immediate change instead arrives as `subscription.updated` with `reason: updated_immediately`. In both cases the delivered `object` already reflects the new values and has no pending `scheduledUpdate`.
 
@@ -1879,16 +1880,33 @@ Below you'll find all properties for the Vatly Customer API resource.
 
 ### Properties
 
-| Name        | Type            | Description                                                                                                                                                                                                   |
-| ----------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`        | `string`        | Unique identifier for the customer (starts with `customer_`).                                                                                                                                                 |
-| `resource`  | `string`        | The resource type. Always `customer`.                                                                                                                                                                         |
-| `testmode`  | `boolean`       | Whether this resource is in test mode.                                                                                                                                                                        |
-| `email`     | `string`        | The customer's email address. Internationalized domains are stored and returned in their Punycode (ASCII) form per UTS #46, e.g. `user@xn--mller-kva.de`. Convert back to Unicode for display in your own UI. |
-| `name`      | `string | null` | The customer's display / account-holder name. An identity field used for communication (dunning emails, dashboard), distinct from, and with no effect on, the billing name on invoices.                       |
-| `createdAt` | `string`        | When this customer was created (ISO 8601 format).                                                                                                                                                             |
-| `metadata`  | `object | null` | Arbitrary key-value metadata for your application. Up to 50 keys, with key names up to 40 characters and values up to 500 characters.                                                                         |
-| `links`     | `object`        | HATEOAS links to related resources. Contains `self` link.                                                                                                                                                     |
+| Name                | Type            | Description                                                                                                                                                                                                   |
+| ------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | `string`        | Unique identifier for the customer (starts with `customer_`).                                                                                                                                                 |
+| `resource`          | `string`        | The resource type. Always `customer`.                                                                                                                                                                         |
+| `testmode`          | `boolean`       | Whether this resource is in test mode.                                                                                                                                                                        |
+| `email`             | `string`        | The customer's email address. Internationalized domains are stored and returned in their Punycode (ASCII) form per UTS #46, e.g. `user@xn--mller-kva.de`. Convert back to Unicode for display in your own UI. |
+| `name`              | `string | null` | The customer's display / account-holder name. An identity field used for communication (dunning emails, dashboard), distinct from, and with no effect on, the billing name on invoices.                       |
+| `createdAt`         | `string`        | When this customer was created (ISO 8601 format).                                                                                                                                                             |
+| `metadata`          | `object | null` | Arbitrary key-value metadata for your application. Up to 50 keys, with key names up to 40 characters and values up to 500 characters.                                                                         |
+| `newsletterConsent` | `object | null` | The latest consent the customer gave to receive your product news and offers, or `null`. See [Newsletter consent](https://docs.vatly.com/#newsletter-consent).                                                |
+| `links`             | `object`        | HATEOAS links to related resources. Contains `self` link.                                                                                                                                                     |
+
+### Newsletter consent
+
+The checkout shows the customer an unticked box: "Acme can email me product news and offers. I can unsubscribe at any time.", with your storefront's name. When the customer ticks it and pays, `newsletterConsent` records what they agreed to, so you can add them to your own mailing list and show what they saw.
+
+| Name         | Type     | Description                                                                     |
+| ------------ | -------- | ------------------------------------------------------------------------------- |
+| `givenAt`    | `string` | When the order on which the customer ticked the box was paid (ISO 8601 format). |
+| `orderId`    | `string` | The order on which the customer ticked the box.                                 |
+| `locale`     | `string` | The language of the checkout the customer saw, such as `en`.                    |
+| `text`       | `string` | The statement next to the box, exactly as the customer saw it.                  |
+| `textSha256` | `string` | SHA-256 of `text`, as lowercase hexadecimal, to compare statements.             |
+
+It is the most recent consent for your storefront. A later checkout where the customer leaves the box unticked does not withdraw it. A checkout you create for a customer with a consent, by passing `customerId`, does not show the box again. Vatly does not know when a customer unsubscribes from your mailing list, so honour unsubscribes in your mailing tool. Vatly began recording the statement in November 2026; a box ticked before then is not reported.
+
+To hear about a new consent without polling, subscribe a webhook endpoint to [`customer.newsletter_consent_given`](https://docs.vatly.com/guides/webhooks#event-types).
 
 ---
 
@@ -1936,6 +1954,7 @@ $customers = $vatly->customers->page(['email' => 'john.doe@example.com']);
       "metadata": {
         "userId": "user_Qp8kNvBxKw7RjTgYcZaE"
       },
+      "newsletterConsent": null,
       "links": {
         "self": {
           "href": "https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE",
@@ -1951,6 +1970,7 @@ $customers = $vatly->customers->page(['email' => 'john.doe@example.com']);
       "name": "Jane Smith",
       "createdAt": "2024-01-10T08:15:00Z",
       "metadata": {},
+      "newsletterConsent": null,
       "links": {
         "self": {
           "href": "https://api.vatly.com/v1/customers/customer_Lp3mNvBxKw7RjTgYcZaE",
@@ -2037,6 +2057,7 @@ $vatly->customers->create([
   "metadata": {
     "userId": "user_Qp8kNvBxKw7RjTgYcZaE"
   },
+  "newsletterConsent": null,
   "links": {
     "self": {
       "href": "https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE",
@@ -2078,6 +2099,13 @@ $vatly->customers->get('customer_7kBmRtPvXw2NjLhYcZaE');
   "createdAt": "2024-01-15T10:30:00Z",
   "metadata": {
     "userId": "user_Qp8kNvBxKw7RjTgYcZaE"
+  },
+  "newsletterConsent": {
+    "givenAt": "2026-12-03T09:14:03+00:00",
+    "orderId": "order_Hn5xWqVfKm8RjTgYbUcP",
+    "locale": "en",
+    "text": "Acme can email me product news and offers. I can unsubscribe at any time.",
+    "textSha256": "8e7c05bf4ed4184dd8f8e04b0b2938bf165a6893cc63d4ae618bcd30fdfc7cdf"
   },
   "links": {
     "self": {
@@ -2135,6 +2163,7 @@ $customer = $vatly->customers->update('customer_7kBmRtPvXw2NjLhYcZaE', [
   "metadata": {
     "userId": "user_Qp8kNvBxKw7RjTgYcZaE"
   },
+  "newsletterConsent": null,
   "links": {
     "self": {
       "href": "https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE",
@@ -6742,18 +6771,18 @@ Webhook events let you inspect the exact payload Vatly generated for a domain ev
 
 ### Properties
 
-| Name         | Type            | Description                                                                                                                                                                                                                                                                                                                |
-| ------------ | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`         | `string`        | Unique identifier for the webhook event (starts with `webhook_event_`).                                                                                                                                                                                                                                                    |
-| `resource`   | `string`        | The resource type. Always `webhook_event`.                                                                                                                                                                                                                                                                                 |
-| `eventName`  | `string`        | The event name, such as `order.paid`, `refund.completed`, or `subscription_plan.update_approved`. See the [Webhooks guide](https://docs.vatly.com/guides/webhooks#event-types) for the full list.                                                                                                                          |
-| `reason`     | `string | null` | Why the event fired, for events with more than one cause. Always present; `null` for every event except `subscription.updated`, where it is `updated_immediately`, `updated_on_renewal`, or `renewed`. New values may be added over time.                                                                                  |
-| `entityType` | `string`        | The resource type the event refers to, such as `order`, `refund`, `subscription`, `checkout`, `one_off_product`, or `subscription_plan`.                                                                                                                                                                                   |
-| `entityId`   | `string`        | The ID of the related resource.                                                                                                                                                                                                                                                                                            |
-| `object`     | `object`        | The full resource payload as it existed when the event occurred (an Order, Chargeback, Refund, Subscription, Checkout, OneOffProduct, or SubscriptionPlan), keyed by its own `resource` field. Note `object.resource` can differ from `entityType`: chargeback events carry `entityType: order` but a Chargeback `object`. |
-| `createdAt`  | `string`        | When the event occurred (ISO 8601 format).                                                                                                                                                                                                                                                                                 |
-| `testmode`   | `boolean`       | Whether the event originated from a test-mode resource.                                                                                                                                                                                                                                                                    |
-| `links`      | `object`        | HATEOAS links. Contains `self`.                                                                                                                                                                                                                                                                                            |
+| Name         | Type            | Description                                                                                                                                                                                                                                                                                                                          |
+| ------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`         | `string`        | Unique identifier for the webhook event (starts with `webhook_event_`).                                                                                                                                                                                                                                                              |
+| `resource`   | `string`        | The resource type. Always `webhook_event`.                                                                                                                                                                                                                                                                                           |
+| `eventName`  | `string`        | The event name, such as `order.paid`, `refund.completed`, or `subscription_plan.update_approved`. See the [Webhooks guide](https://docs.vatly.com/guides/webhooks#event-types) for the full list.                                                                                                                                    |
+| `reason`     | `string | null` | Why the event fired, for events with more than one cause. Always present; `null` for every event except `subscription.updated`, where it is `updated_immediately`, `updated_on_renewal`, or `renewed`. New values may be added over time.                                                                                            |
+| `entityType` | `string`        | The resource type the event refers to, such as `order`, `refund`, `subscription`, `checkout`, `customer`, `one_off_product`, or `subscription_plan`.                                                                                                                                                                                 |
+| `entityId`   | `string`        | The ID of the related resource.                                                                                                                                                                                                                                                                                                      |
+| `object`     | `object`        | The full resource payload as it existed when the event occurred (an Order, Chargeback, Refund, Subscription, Checkout, Customer, OneOffProduct, or SubscriptionPlan), keyed by its own `resource` field. Note `object.resource` can differ from `entityType`: chargeback events carry `entityType: order` but a Chargeback `object`. |
+| `createdAt`  | `string`        | When the event occurred (ISO 8601 format).                                                                                                                                                                                                                                                                                           |
+| `testmode`   | `boolean`       | Whether the event originated from a test-mode resource.                                                                                                                                                                                                                                                                              |
+| `links`      | `object`        | HATEOAS links. Contains `self`.                                                                                                                                                                                                                                                                                                      |
 
 ---
 

@@ -173,6 +173,10 @@ Webhook events let you inspect the exact payload Vatly generated for a domain ev
       </code>
       
       , <code>
+        customer
+      </code>
+      
+      , <code>
         one_off_product
       </code>
       
@@ -216,7 +220,7 @@ Webhook events let you inspect the exact payload Vatly generated for a domain ev
     </td>
     
     <td>
-      The full resource payload as it existed when the event occurred (an Order, Chargeback, Refund, Subscription, Checkout, OneOffProduct, or SubscriptionPlan), keyed by its own <code>
+      The full resource payload as it existed when the event occurred (an Order, Chargeback, Refund, Subscription, Checkout, Customer, OneOffProduct, or SubscriptionPlan), keyed by its own <code>
         resource
       </code>
       
