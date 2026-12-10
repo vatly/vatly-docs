@@ -49,6 +49,12 @@ jobs:
       - name: Add CNAME
         run: echo "docs.vatly.com" > .output/public/CNAME
 
+      # GitHub Pages serves .yaml as text/yaml without a charset, so browsers
+      # show € as mojibake. A UTF-8 byte-order mark tells them the encoding;
+      # public/openapi.yaml itself stays an exact copy of the API's spec.
+      - name: Mark openapi.yaml as UTF-8
+        run: printf '\xef\xbb\xbf' | cat - .output/public/openapi.yaml > /tmp/openapi.yaml && mv /tmp/openapi.yaml .output/public/openapi.yaml
+
       - name: Deploy to gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
