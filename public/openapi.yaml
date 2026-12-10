@@ -614,6 +614,7 @@ paths:
                     createdAt: '2024-01-15T10:30:00Z'
                     metadata:
                       userId: user_Qp8kNvBxKw7RjTgYcZaE
+                    newsletterConsent: null
                     links:
                       self:
                         href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -625,6 +626,7 @@ paths:
                     name: Jane Smith
                     createdAt: '2024-01-10T08:15:00Z'
                     metadata: {}
+                    newsletterConsent: null
                     links:
                       self:
                         href: https://api.vatly.com/v1/customers/customer_Lp3mNvBxKw7RjTgYcZaE
@@ -714,6 +716,7 @@ paths:
                 createdAt: '2024-01-15T10:30:00Z'
                 metadata:
                   userId: user_Qp8kNvBxKw7RjTgYcZaE
+                newsletterConsent: null
                 links:
                   self:
                     href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -736,6 +739,7 @@ paths:
                 createdAt: '2024-01-15T10:30:00Z'
                 metadata:
                   userId: user_Qp8kNvBxKw7RjTgYcZaE
+                newsletterConsent: null
                 links:
                   self:
                     href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -775,6 +779,12 @@ paths:
                 createdAt: '2024-01-15T10:30:00Z'
                 metadata:
                   userId: user_Qp8kNvBxKw7RjTgYcZaE
+                newsletterConsent:
+                  givenAt: '2026-12-03T09:14:03+00:00'
+                  orderId: order_Hn5xWqVfKm8RjTgYbUcP
+                  locale: en
+                  text: Acme can email me product news and offers. I can unsubscribe at any time.
+                  textSha256: 8e7c05bf4ed4184dd8f8e04b0b2938bf165a6893cc63d4ae618bcd30fdfc7cdf
                 links:
                   self:
                     href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -836,6 +846,7 @@ paths:
                 createdAt: '2024-01-15T10:30:00Z'
                 metadata:
                   userId: user_Qp8kNvBxKw7RjTgYcZaE
+                newsletterConsent: null
                 links:
                   self:
                     href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -5119,6 +5130,27 @@ webhooks:
       responses:
         2XX:
           $ref: '#/components/responses/Acknowledged'
+  customer.newsletter_consent_given:
+    post:
+      operationId: onCustomerNewsletterConsentGiven
+      summary: Customer gave newsletter consent
+      description: |
+        A customer ticked the newsletter box at checkout and the order was paid.
+        `entityType` is `customer` and `object` is the Customer, whose
+        `newsletterConsent` holds the statement the customer saw, its locale and
+        hash, the order and when it was paid. Use it to add the customer to your
+        own mailing list. A checkout where the customer leaves the box unticked
+        sends nothing and does not withdraw an earlier consent.
+      tags:
+        - Webhook Events
+      parameters:
+        - $ref: '#/components/parameters/VatlySignature'
+        - $ref: '#/components/parameters/VatlyEventId'
+      requestBody:
+        $ref: '#/components/requestBodies/WebhookDelivery'
+      responses:
+        2XX:
+          $ref: '#/components/responses/Acknowledged'
   webhook.setup:
     post:
       operationId: onWebhookSetup
@@ -6441,6 +6473,7 @@ components:
         - name
         - createdAt
         - metadata
+        - newsletterConsent
         - links
       additionalProperties: false
       properties:
@@ -6482,6 +6515,19 @@ components:
           example: '2024-01-15T10:30:00Z'
         metadata:
           $ref: '#/components/schemas/Metadata'
+        newsletterConsent:
+          oneOf:
+            - $ref: '#/components/schemas/NewsletterConsent'
+            - type: 'null'
+          description: |
+            The latest consent this customer gave to receive your product news and
+            offers, or `null` when they never ticked the box at one of your
+            storefront's checkouts. Use it to add the customer to your own mailing
+            list. A later checkout where the customer left the box unticked does not
+            withdraw an earlier consent. A checkout you create for a customer with
+            a consent (with `customerId`) does not show the box. Vatly does not know
+            when a customer unsubscribes from your mailing list, so honour
+            unsubscribes in your mailing tool, not here.
         links:
           type: object
           description: HATEOAS links to related resources
@@ -7733,6 +7779,7 @@ components:
             - `checkout.failed` - Checkout payment failed
             - `checkout.canceled` - Checkout was canceled
             - `checkout.expired` - Checkout session expired
+            - `customer.newsletter_consent_given` - A customer ticked the newsletter box on a paid order; `object` is the Customer with its `newsletterConsent`
 
             `webhook.setup` is intentionally absent: the verification handshake is not
             persisted and so never appears on this resource (see `WebhookDelivery`).
@@ -7761,6 +7808,7 @@ components:
             - checkout.failed
             - checkout.canceled
             - checkout.expired
+            - customer.newsletter_consent_given
             - one_off_product.update_submitted
             - one_off_product.update_approved
             - one_off_product.update_rejected
@@ -7805,6 +7853,7 @@ components:
               - `refund.*` → Refund
               - `subscription.*` → Subscription
               - `checkout.*` → Checkout
+              - `customer.*` → Customer
               - `one_off_product.*` → OneOffProduct
               - `subscription_plan.*` → SubscriptionPlan
 
@@ -7816,6 +7865,7 @@ components:
             - $ref: '#/components/schemas/Refund'
             - $ref: '#/components/schemas/Subscription'
             - $ref: '#/components/schemas/Checkout'
+            - $ref: '#/components/schemas/Customer'
             - $ref: '#/components/schemas/OneOffProduct'
             - $ref: '#/components/schemas/SubscriptionPlan'
           discriminator:
@@ -7826,6 +7876,7 @@ components:
               refund: '#/components/schemas/Refund'
               subscription: '#/components/schemas/Subscription'
               checkout: '#/components/schemas/Checkout'
+              customer: '#/components/schemas/Customer'
               one_off_product: '#/components/schemas/OneOffProduct'
               subscription_plan: '#/components/schemas/SubscriptionPlan'
         createdAt:
@@ -8527,6 +8578,43 @@ components:
 
             The order always reports a discount's `amount` excluding taxes, like
             `subtotal`: the €10.00 above reads 8.26 at a 21% tax rate.
+    NewsletterConsent:
+      type: object
+      description: |
+        A newsletter consent the customer gave by ticking the unticked box at
+        checkout, exactly as it was shown. Vatly keeps the statement only for a
+        paid order, and only since it started recording the wording in November
+        2026; a box ticked before then is not reported.
+      required:
+        - givenAt
+        - orderId
+        - locale
+        - text
+        - textSha256
+      additionalProperties: false
+      properties:
+        givenAt:
+          type: string
+          format: date-time
+          description: When the order on which the customer ticked the box was paid (ISO 8601 format).
+          example: '2026-12-10T09:14:03+00:00'
+        orderId:
+          type: string
+          description: The order on which the customer ticked the box.
+          example: order_Hn5xWqVfKm8RjTgYbUcP
+        locale:
+          type: string
+          description: The language of the checkout the customer saw.
+          example: en
+        text:
+          type: string
+          description: The statement next to the box, exactly as the customer saw it.
+          example: Acme can email me product news and offers. I can unsubscribe at any time.
+        textSha256:
+          type: string
+          description: SHA-256 of `text`, as lowercase hexadecimal, to compare statements.
+          pattern: ^[0-9a-f]{64}$
+          example: 8e7c05bf4ed4184dd8f8e04b0b2938bf165a6893cc63d4ae618bcd30fdfc7cdf
     UpdateCustomerRequest:
       type: object
       description: |
@@ -8853,6 +8941,7 @@ components:
         - checkout.expired
         - checkout.failed
         - checkout.paid
+        - customer.newsletter_consent_given
         - one_off_product.archived
         - one_off_product.unarchived
         - one_off_product.update_approved
@@ -9063,6 +9152,7 @@ components:
             - `checkout.failed` - Checkout payment failed
             - `checkout.canceled` - Checkout was canceled
             - `checkout.expired` - Checkout session expired
+            - `customer.newsletter_consent_given` - A customer ticked the newsletter box on a paid order; `object` is the Customer with its `newsletterConsent`
             - `webhook.setup` - Verification call sent when an endpoint is registered or its URL changes (`entityType` is `webhook`)
 
             This list is the single source of truth for SDK generators and is kept in
@@ -9089,6 +9179,7 @@ components:
             - checkout.failed
             - checkout.canceled
             - checkout.expired
+            - customer.newsletter_consent_given
             - one_off_product.update_submitted
             - one_off_product.update_approved
             - one_off_product.update_rejected
@@ -9134,6 +9225,7 @@ components:
               - `refund.*` → Refund
               - `subscription.*` → Subscription
               - `checkout.*` → Checkout
+              - `customer.*` → Customer
               - `webhook.setup` → Webhook (the endpoint config; verification handshake)
               - `one_off_product.*` → OneOffProduct
               - `subscription_plan.*` → SubscriptionPlan
@@ -9146,6 +9238,7 @@ components:
             - $ref: '#/components/schemas/Refund'
             - $ref: '#/components/schemas/Subscription'
             - $ref: '#/components/schemas/Checkout'
+            - $ref: '#/components/schemas/Customer'
             - $ref: '#/components/schemas/OneOffProduct'
             - $ref: '#/components/schemas/SubscriptionPlan'
             - $ref: '#/components/schemas/Webhook'
@@ -9157,6 +9250,7 @@ components:
               refund: '#/components/schemas/Refund'
               subscription: '#/components/schemas/Subscription'
               checkout: '#/components/schemas/Checkout'
+              customer: '#/components/schemas/Customer'
               one_off_product: '#/components/schemas/OneOffProduct'
               subscription_plan: '#/components/schemas/SubscriptionPlan'
               webhook: '#/components/schemas/Webhook'
