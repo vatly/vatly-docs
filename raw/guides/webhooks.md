@@ -276,6 +276,34 @@ The `eventName` field identifies what happened. The available events are listed 
   <tr>
     <td>
       <code>
+        order.chargeback_completed
+      </code>
+    </td>
+    
+    <td>
+      A chargeback was lost or accepted. The Chargeback's <code>
+        status
+      </code>
+      
+       says which (<code>
+        lost
+      </code>
+      
+       or <code>
+        accepted
+      </code>
+      
+      ), and its <code>
+        settlementAmount
+      </code>
+      
+       is the part of your share of the sale it takes back. One event per lost or accepted dispute cycle; deliveries may be retried.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
         order.chargeback_reversed
       </code>
     </td>
@@ -743,7 +771,7 @@ The `eventName` field identifies what happened. The available events are listed 
 
 A few events put extra structure in the payload worth calling out.
 
-**object is the affected resource,** keyed by its own `resource` field (`order`, `chargeback`, `refund`, `subscription`, `checkout`, `customer`, `one_off_product`, `subscription_plan`, or `webhook`). For chargeback events this differs from `entityType`: `order.chargeback_received` and `order.chargeback_reversed` carry `entityType: order` (the order the chargeback belongs to), but the `object` itself is a Chargeback.
+**object is the affected resource,** keyed by its own `resource` field (`order`, `chargeback`, `refund`, `subscription`, `checkout`, `customer`, `one_off_product`, `subscription_plan`, or `webhook`). For chargeback events this differs from `entityType`: `order.chargeback_received`, `order.chargeback_completed` and `order.chargeback_reversed` carry `entityType: order` (the order the chargeback belongs to), but the `object` itself is a Chargeback.
 
 **subscription.update_scheduled** carries the subscription's *current* state in `object`, plus the future target values in `object.scheduledUpdate` (`subscriptionPlanId`, `name`, `description`, `basePrice`, `quantity`, `interval`, `intervalCount`, `effectiveAt`). The same `scheduledUpdate` object is also returned on the subscription resource by the REST API, so you can reconcile a pending change at any time without relying on this once-delivered event. When that scheduled change takes effect at renewal, Vatly sends `subscription.updated` with `reason: updated_on_renewal`; an immediate change instead arrives as `subscription.updated` with `reason: updated_immediately`. In both cases the delivered `object` already reflects the new values and has no pending `scheduledUpdate`.
 

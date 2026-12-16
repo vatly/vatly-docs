@@ -198,11 +198,19 @@ Chargebacks are created automatically when a payment provider initiates a disput
     </td>
     
     <td>
-      Amount that was deducted from the merchant's settlement. May differ from <code>
-        amount
+      The part of your share of the original sale that this chargeback takes back, in the order's currency. <code>
+        0.00
       </code>
       
-       due to currency conversion or fees.
+       while the chargeback is open, and <code>
+        0.00
+      </code>
+      
+       again once it is won or reversed. When the chargeback is lost or accepted it is your net amount plus the supply VAT charged back. Vatly recovers it through your settlement, or the payment provider recovers it from your account directly when your share was already paid out. It does not include Vatly fee adjustments, the payment provider's chargeback fee or an amount above the order total; those appear as separate lines on the settlement invoice. Older test-mode chargebacks, created before Vatly reported this figure, may still show the payment provider's own figure, which was usually <code>
+        0.00
+      </code>
+      
+       or negative.
     </td>
   </tr>
   
@@ -553,7 +561,7 @@ $chargebacks = $vatly->chargebacks->page();
         "currency": "EUR"
       },
       "settlementAmount": {
-        "value": "35.09",
+        "value": "32.67",
         "currency": "EUR"
       },
       "total": {
@@ -689,7 +697,7 @@ $chargeback = $vatly->chargebacks->get('chargeback_Mn6xBtPvKw2RjTgYcZaE');
     "currency": "EUR"
   },
   "settlementAmount": {
-    "value": "35.09",
+    "value": "32.67",
     "currency": "EUR"
   },
   "total": {
@@ -871,7 +879,7 @@ $chargebacks = $vatly->orders->chargebacks('order_Fp2kQrSvWm8NjLhYbUcP')->page()
         "currency": "EUR"
       },
       "settlementAmount": {
-        "value": "35.09",
+        "value": "32.67",
         "currency": "EUR"
       },
       "total": {
@@ -1025,7 +1033,7 @@ $chargeback = $vatly->orders->chargebacks('order_Fp2kQrSvWm8NjLhYbUcP')->get('ch
     "currency": "EUR"
   },
   "settlementAmount": {
-    "value": "35.09",
+    "value": "32.67",
     "currency": "EUR"
   },
   "total": {
