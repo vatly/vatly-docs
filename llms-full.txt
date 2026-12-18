@@ -831,7 +831,11 @@ Vatly is the European merchant of record for AI, software and digital products. 
 
 ## PHP SDK
 
-The official PHP SDK is the primary way to interact with the Vatly API from your PHP application.
+The official PHP SDK is the primary way to interact with the Vatly API from your PHP application. It is stable and follows semantic versioning: a 1.x release adds features without breaking your code.
+
+```bash
+composer require vatly/vatly-api-php
+```
 
 For installation, usage examples, and the full list of available resources, see the [PHP SDK docs](https://docs.vatly.com/packages/php/readme).
 
@@ -917,28 +921,28 @@ cargo add vatly-fluent
 
 The source is on [GitHub](https://github.com/vatly/vatly-rust){rel="&#x22;nofollow&#x22;"}.
 
-These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The commands above install the latest alpha: Composer needs `minimum-stability` set to `alpha` (with `prefer-stable` keeping your other dependencies stable), pip needs `--pre`, and `cargo add` picks the latest alpha by itself.
+The other packages on this page are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The commands above install the latest alpha: Composer needs `minimum-stability` set to `alpha` (with `prefer-stable` keeping your other dependencies stable), pip needs `--pre`, and `cargo add` picks the latest alpha by itself.
 
 ---
 
 ## SDK availability
 
-| SDK                                                                              | Status            |
-| -------------------------------------------------------------------------------- | ----------------- |
-| [PHP SDK](https://docs.vatly.com/packages/php/readme)                            | Available (alpha) |
-| [PHP Fluent](https://docs.vatly.com/packages/fluent-php/webhook-flow)            | Available (alpha) |
-| [Laravel](https://docs.vatly.com/packages/laravel/readme)                        | Available (alpha) |
-| [JavaScript SDK](https://docs.vatly.com/packages/javascript/readme)              | Available (alpha) |
-| [JavaScript Fluent](https://docs.vatly.com/packages/fluent-js/readme)            | Available (alpha) |
-| [Python SDK](https://docs.vatly.com/packages/python/readme)                      | Available (alpha) |
-| [Python Fluent](https://docs.vatly.com/packages/fluent-python/readme)            | Available (alpha) |
-| [Django](https://docs.vatly.com/packages/django/readme)                          | Available (alpha) |
-| [FluentCart (WordPress)](https://docs.vatly.com/packages/fluentcart/readme)      | Available (alpha) |
-| [Paid Memberships Pro (WordPress)](https://docs.vatly.com/packages/pmpro/readme) | Available (alpha) |
-| [Rust SDK](https://docs.vatly.com/packages/rust/readme)                          | Available (alpha) |
-| [Rust Fluent](https://docs.vatly.com/packages/fluent-rust/readme)                | Available (alpha) |
-| [Laravel for Rust](https://docs.vatly.com/packages/laravel-rust/readme)          | Available (alpha) |
-| Ruby                                                                             | Planned           |
+| SDK                                                                              | Status             |
+| -------------------------------------------------------------------------------- | ------------------ |
+| [PHP SDK](https://docs.vatly.com/packages/php/readme)                            | Available (stable) |
+| [PHP Fluent](https://docs.vatly.com/packages/fluent-php/webhook-flow)            | Available (alpha)  |
+| [Laravel](https://docs.vatly.com/packages/laravel/readme)                        | Available (alpha)  |
+| [JavaScript SDK](https://docs.vatly.com/packages/javascript/readme)              | Available (alpha)  |
+| [JavaScript Fluent](https://docs.vatly.com/packages/fluent-js/readme)            | Available (alpha)  |
+| [Python SDK](https://docs.vatly.com/packages/python/readme)                      | Available (alpha)  |
+| [Python Fluent](https://docs.vatly.com/packages/fluent-python/readme)            | Available (alpha)  |
+| [Django](https://docs.vatly.com/packages/django/readme)                          | Available (alpha)  |
+| [FluentCart (WordPress)](https://docs.vatly.com/packages/fluentcart/readme)      | Available (alpha)  |
+| [Paid Memberships Pro (WordPress)](https://docs.vatly.com/packages/pmpro/readme) | Available (alpha)  |
+| [Rust SDK](https://docs.vatly.com/packages/rust/readme)                          | Available (alpha)  |
+| [Rust Fluent](https://docs.vatly.com/packages/fluent-rust/readme)                | Available (alpha)  |
+| [Laravel for Rust](https://docs.vatly.com/packages/laravel-rust/readme)          | Available (alpha)  |
+| Ruby                                                                             | Planned            |
 
 In the meantime, you can use the [REST API directly](https://docs.vatly.com/guides/authentication) with any HTTP client in any language.
 
@@ -16691,7 +16695,7 @@ Vatly is the European merchant of record for AI, software and digital products. 
 
 | Language / Framework             | Package                                                                                                                                                                                                                                                      | Install                                                                                                                                                                                                         |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PHP SDK                          | [vatly/vatly-api-php](https://packagist.org/packages/vatly/vatly-api-php){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/php/readme) · [GitHub](https://github.com/vatly/vatly-api-php){rel="&#x22;nofollow&#x22;"}                    | `composer require vatly/vatly-api-php` (after allowing alpha, see below)                                                                                                                                        |
+| PHP SDK                          | [vatly/vatly-api-php](https://packagist.org/packages/vatly/vatly-api-php){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/php/readme) · [GitHub](https://github.com/vatly/vatly-api-php){rel="&#x22;nofollow&#x22;"}                    | `composer require vatly/vatly-api-php`                                                                                                                                                                          |
 | PHP Fluent                       | [vatly/vatly-fluent-php](https://packagist.org/packages/vatly/vatly-fluent-php){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/fluent-php/readme) · [GitHub](https://github.com/vatly/vatly-fluent-php){rel="&#x22;nofollow&#x22;"}    | `composer require vatly/vatly-fluent-php` (after allowing alpha, see below)                                                                                                                                     |
 | Laravel                          | [vatly/vatly-laravel](https://packagist.org/packages/vatly/vatly-laravel){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/laravel/readme) · [GitHub](https://github.com/vatly/vatly-laravel){rel="&#x22;nofollow&#x22;"}                | `composer require vatly/vatly-laravel` (after allowing alpha, see below)                                                                                                                                        |
 | JavaScript SDK                   | [@getvatly/sdk](https://www.npmjs.com/package/@getvatly/sdk){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/javascript/readme) · [GitHub](https://github.com/vatly/vatly-api-js){rel="&#x22;nofollow&#x22;"}                           | `npm install --save-exact @getvatly/sdk`                                                                                                                                                                        |
@@ -16705,7 +16709,7 @@ Vatly is the European merchant of record for AI, software and digital products. 
 | Rust Fluent                      | [vatly-fluent](https://crates.io/crates/vatly-fluent){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/fluent-rust/readme) · [GitHub](https://github.com/vatly/vatly-rust){rel="&#x22;nofollow&#x22;"}                                   | `cargo add vatly-fluent`                                                                                                                                                                                        |
 | Laravel for Rust                 | [vatly-laravel-rust](https://crates.io/crates/vatly-laravel-rust){rel="&#x22;nofollow&#x22;"} · [Docs](https://docs.vatly.com/packages/laravel-rust/readme) · [GitHub](https://github.com/vatly/vatly-rust){rel="&#x22;nofollow&#x22;"}                      | `cargo add vatly-laravel-rust --features database-sqlite` (see its docs for the matching `laravel-rust`)                                                                                                        |
 
-These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The install commands above get the latest alpha. For the PHP packages, first run `composer config minimum-stability alpha` and `composer config prefer-stable true`, because Composer installs only stable releases by default. For the Python packages, `--pre` selects the latest alpha. The Python packages require Python 3.10+; their import names are `vatly`, `vatly_fluent`, and `vatly_django`, respectively. For the Rust crates, `cargo add` picks the latest alpha; put `=` in front of the version it writes in `Cargo.toml` so `cargo update` cannot move you to a newer alpha. Their import names are `vatly_api`, `vatly_fluent`, and `vatly_laravel`, respectively.
+The PHP SDK is stable and follows semantic versioning: a 1.x release adds features without breaking your code. The other packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The install commands above get the latest alpha. For the other PHP packages, first run `composer config minimum-stability alpha` and `composer config prefer-stable true`, because Composer installs only stable releases by default. For the Python packages, `--pre` selects the latest alpha. The Python packages require Python 3.10+; their import names are `vatly`, `vatly_fluent`, and `vatly_django`, respectively. For the Rust crates, `cargo add` picks the latest alpha; put `=` in front of the version it writes in `Cargo.toml` so `cargo update` cannot move you to a newer alpha. Their import names are `vatly_api`, `vatly_fluent`, and `vatly_laravel`, respectively.
 
 The FluentCart plugin is in alpha and requires FluentCart 2.3 or newer. It is not on WordPress.org: download the zip from [GitHub Releases](https://github.com/vatly/vatly-fluentcart-wp/releases/latest){rel="&#x22;nofollow&#x22;"} and upload it under **Plugins → Add New → Upload Plugin**. Sites that manage plugins with Composer, such as Bedrock, can require it from Packagist instead.
 

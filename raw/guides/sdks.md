@@ -6,7 +6,11 @@ Vatly is the European merchant of record for AI, software and digital products. 
 
 ## PHP SDK
 
-The official PHP SDK is the primary way to interact with the Vatly API from your PHP application.
+The official PHP SDK is the primary way to interact with the Vatly API from your PHP application. It is stable and follows semantic versioning: a 1.x release adds features without breaking your code.
+
+```bash
+composer require vatly/vatly-api-php
+```
 
 For installation, usage examples, and the full list of available resources, see the [PHP SDK docs](/packages/php/readme).
 
@@ -92,7 +96,7 @@ cargo add vatly-fluent
 
 The source is on [GitHub](https://github.com/vatly/vatly-rust).
 
-These packages are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The commands above install the latest alpha: Composer needs `minimum-stability` set to `alpha` (with `prefer-stable` keeping your other dependencies stable), pip needs `--pre`, and `cargo add` picks the latest alpha by itself.
+The other packages on this page are in alpha. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading. The commands above install the latest alpha: Composer needs `minimum-stability` set to `alpha` (with `prefer-stable` keeping your other dependencies stable), pip needs `--pre`, and `cargo add` picks the latest alpha by itself.
 
 ---
 
@@ -120,7 +124,7 @@ These packages are in alpha. Every alpha release may include breaking changes. L
     </td>
     
     <td>
-      Available (alpha)
+      Available (stable)
     </td>
   </tr>
   

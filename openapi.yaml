@@ -2877,7 +2877,7 @@ paths:
                       value: '35.09'
                       currency: EUR
                     settlementAmount:
-                      value: '35.09'
+                      value: '32.67'
                       currency: EUR
                     customerId: customer_Lp3mNvBxKw7RjTgYcZaE
                     status: lost
@@ -2957,7 +2957,7 @@ paths:
                   value: '35.09'
                   currency: EUR
                 settlementAmount:
-                  value: '35.09'
+                  value: '32.67'
                   currency: EUR
                 customerId: customer_Lp3mNvBxKw7RjTgYcZaE
                 status: lost
@@ -3243,7 +3243,7 @@ paths:
                       value: '35.09'
                       currency: EUR
                     settlementAmount:
-                      value: '35.09'
+                      value: '32.67'
                       currency: EUR
                     customerId: customer_Lp3mNvBxKw7RjTgYcZaE
                     status: lost
@@ -3317,7 +3317,7 @@ paths:
                   value: '35.09'
                   currency: EUR
                 settlementAmount:
-                  value: '35.09'
+                  value: '32.67'
                   currency: EUR
                 customerId: customer_Lp3mNvBxKw7RjTgYcZaE
                 status: lost
@@ -4789,6 +4789,27 @@ webhooks:
       summary: Chargeback received
       description: |
         A chargeback was received for an order. `entityType` is `order`, but
+        `object` is the Chargeback.
+      tags:
+        - Webhook Events
+      parameters:
+        - $ref: '#/components/parameters/VatlySignature'
+        - $ref: '#/components/parameters/VatlyEventId'
+      requestBody:
+        $ref: '#/components/requestBodies/WebhookDelivery'
+      responses:
+        2XX:
+          $ref: '#/components/responses/Acknowledged'
+  order.chargeback_completed:
+    post:
+      operationId: onOrderChargebackCompleted
+      summary: Chargeback completed
+      description: |
+        A chargeback ended against the merchant: the dispute was lost, or the
+        merchant accepted it. The chargeback's `status` says which (`lost` or
+        `accepted`), and its `settlementAmount` is the part of the merchant's
+        share that the chargeback takes back. If a lost dispute is later won,
+        `order.chargeback_reversed` follows. `entityType` is `order`, but
         `object` is the Chargeback.
       tags:
         - Webhook Events
@@ -7653,8 +7674,19 @@ components:
         settlementAmount:
           $ref: '#/components/schemas/Money'
           description: |
-            Amount that was deducted from the merchant's settlement.
-            May differ from `amount` due to currency conversion or fees.
+            The part of the merchant's share of the original sale that this
+            chargeback takes back, in the order's currency.
+            `0.00` while the chargeback is open, and `0.00` again once it is won
+            or reversed. When the chargeback is lost or accepted it is the
+            merchant's net amount plus the supply VAT charged back. Vatly
+            recovers it through the merchant's settlement, or the payment
+            provider recovers it from the merchant's account directly when the
+            merchant's share was already paid out. It does not include Vatly fee
+            adjustments, the payment provider's chargeback fee or an amount above
+            the order total; those appear as separate lines on the settlement
+            invoice. Older test-mode chargebacks, created before Vatly reported
+            this figure, may still show the payment provider's own figure, which
+            was usually `0.00` or negative.
         total:
           $ref: '#/components/schemas/Money'
           description: Total chargeback amount including taxes
@@ -7761,6 +7793,7 @@ components:
             - `order.paid` - Order payment was successful
             - `order.canceled` - Order was canceled
             - `order.chargeback_received` - Chargeback was received for an order
+            - `order.chargeback_completed` - Chargeback was lost or accepted, and its amount is taken from the merchant's share
             - `order.chargeback_reversed` - Chargeback was reversed
             - `order.payment_failed` - A payment failed and the order entered payment recovery (dunning); sent once per failed order
             - `refund.completed` - Refund was processed successfully
@@ -7790,6 +7823,7 @@ components:
             - order.paid
             - order.canceled
             - order.chargeback_received
+            - order.chargeback_completed
             - order.chargeback_reversed
             - order.payment_failed
             - refund.completed
@@ -7849,7 +7883,7 @@ components:
             to the corresponding REST resource. The concrete shape is selected by the
             payload's own `resource` field (the discriminator):
               - `order.paid`, `order.canceled`, `order.payment_failed` → Order
-              - `order.chargeback_received`, `order.chargeback_reversed` → Chargeback
+              - `order.chargeback_received`, `order.chargeback_completed`, `order.chargeback_reversed` → Chargeback
               - `refund.*` → Refund
               - `subscription.*` → Subscription
               - `checkout.*` → Checkout
@@ -8948,6 +8982,7 @@ components:
         - one_off_product.update_rejected
         - one_off_product.update_submitted
         - order.canceled
+        - order.chargeback_completed
         - order.chargeback_received
         - order.chargeback_reversed
         - order.paid
@@ -9134,6 +9169,7 @@ components:
             - `order.paid` - Order payment was successful
             - `order.canceled` - Order was canceled
             - `order.chargeback_received` - Chargeback was received for an order
+            - `order.chargeback_completed` - Chargeback was lost or accepted, and its amount is taken from the merchant's share
             - `order.chargeback_reversed` - Chargeback was reversed
             - `order.payment_failed` - A payment failed and the order entered payment recovery (dunning); sent once per failed order
             - `refund.completed` - Refund was processed successfully
@@ -9161,6 +9197,7 @@ components:
             - order.paid
             - order.canceled
             - order.chargeback_received
+            - order.chargeback_completed
             - order.chargeback_reversed
             - order.payment_failed
             - refund.completed
@@ -9221,7 +9258,7 @@ components:
             to the corresponding REST resource. The concrete shape is selected by the
             payload's own `resource` field (the discriminator):
               - `order.paid`, `order.canceled`, `order.payment_failed` → Order
-              - `order.chargeback_received`, `order.chargeback_reversed` → Chargeback
+              - `order.chargeback_received`, `order.chargeback_completed`, `order.chargeback_reversed` → Chargeback
               - `refund.*` → Refund
               - `subscription.*` → Subscription
               - `checkout.*` → Checkout
