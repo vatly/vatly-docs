@@ -10,7 +10,7 @@
 
 - [Introduction](https://docs.vatly.com/raw/introduction.md): Vatly is the European merchant of record for AI, software and digital products. Sell worldwide with payments, tax and compliance handled.
 - [Quickstart](https://docs.vatly.com/raw/guides/quickstart.md): This guide will get you all set up and ready to use the Vatly API. We’ll cover how to set up an API client and how to make your first API request.
-- [Payouts & Settlement](https://docs.vatly.com/raw/guides/payouts.md): How and when your share of each payment reaches your Mollie account, and where to follow it in the dashboard.
+- [Payouts & Settlement](https://docs.vatly.com/raw/guides/payouts.md): How Vatly settles with you once per settlement period, how your earnings reach your Mollie balance, and how you pay them out to your bank.
 - [Customer Emails](https://docs.vatly.com/raw/guides/customer-emails.md): The billing emails Vatly sends to your customers as Merchant of Record, when each one is sent, and what you can configure.
 - [Migrate from Lemon Squeezy](https://docs.vatly.com/raw/guides/migrate-from-lemon-squeezy.md): Step by step: move your Lemon Squeezy store to Vatly, the European Merchant of Record, before Lemon Squeezy shuts down on 31 March 2027.
 - [Discounts](https://docs.vatly.com/raw/guides/discounts.md): Take a percentage or a fixed amount off a checkout or a single product, how tax applies to it, how it works with subscriptions and trials, and where it shows on orders and invoices.
