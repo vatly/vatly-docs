@@ -87,6 +87,16 @@ Each order gets one receipt. The receipt links to the invoice in the customer po
   
   <tr>
     <td>
+      Switch to monthly billing
+    </td>
+    
+    <td>
+      Instead of the upcoming renewal email, ahead of the end of a consumer's paid term longer than a month, when the subscription moves to monthly billing. It shows the date, the new monthly price including tax and how to cancel. When the monthly price is the minimum for monthly billing, it says so: 500 minor units of the subscription's currency per unit, such as €5.00 or $5.00, before discounts, before tax for tax-exclusive prices and including tax for tax-inclusive prices.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
       Payment initiated
     </td>
     
@@ -117,7 +127,7 @@ Each order gets one receipt. The receipt links to the invoice in the customer po
 </tbody>
 </table>
 
-The upcoming renewal email goes out 7 days ahead for plans billed up to every 3 months, 14 days ahead for plans up to every 6 months, and 30 days ahead for longer plans. Monthly and shorter plans don't get one. If the renewal changes after the email went out, for example because you scheduled a plan change, the customer gets an updated email. If the renewal date changes or the subscription is canceled or paused before the email goes out, Vatly doesn't send it. A changed date gets its own email.
+The upcoming renewal email goes out 7 days ahead for plans billed up to every 3 months, 14 days ahead for plans up to every 6 months, and 30 days ahead for longer plans. Monthly and shorter plans don't get one. If the renewal changes after the email went out, for example because you scheduled a plan change, the customer gets an updated email. That includes the minimum for monthly billing starting or stopping to apply, even when the total stays the same. If the renewal date changes or the subscription is canceled or paused before the email goes out, Vatly doesn't send it. A changed date gets its own email.
 
 If you end a trial early with an immediate plan change, Vatly charges the first paid cycle on the day of the change, so the customer gets the payment emails that day. A subscription that was canceled during its trial keeps its trial end date.
 
