@@ -201,6 +201,10 @@ In production, let that callback write outbox jobs on the same transaction as yo
       , <code>
         order.chargeback_reversed
       </code>
+      
+      , <code>
+        order.chargeback_completed
+      </code>
     </td>
     
     <td>

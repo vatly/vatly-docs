@@ -121,6 +121,14 @@ A profile is input, not a stored customer. Supplying only its email to a checkou
         mandate
       </code>
       
+      , and a customer object's own <code>
+        email
+      </code>
+      
+       and <code>
+        name
+      </code>
+      
       ) redacted to <code>
         [redacted]
       </code>
