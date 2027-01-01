@@ -418,7 +418,7 @@ Below you'll find all properties for the Vatly Subscription resource.
     </td>
     
     <td>
-      Current billing period end date (ISO 8601).
+      End of the last paid billing period (ISO 8601). Set from the start for a subscription without a trial, since the checkout pays the first period. Null during a trial, and after an immediate change of interval or billing date that moves the period, until the next paid renewal.
     </td>
   </tr>
   
@@ -1119,7 +1119,7 @@ $vatly->subscriptions->cancel('subscription_abc123');
 // Read the new state
 $subscription = $vatly->subscriptions->get('subscription_abc123');
 echo $subscription->status;        // 'on_grace_period'
-echo $subscription->renewedUntil;  // Current billing period end
+echo $subscription->renewedUntil;  // End of the last paid billing period
 
 // Or end another subscription now instead of at the end of the period
 $vatly->subscriptions->cancel('subscription_other', immediately: true);
