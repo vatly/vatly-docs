@@ -83,7 +83,7 @@ rather than duplicating them. `store` can match a pending host record using
 checkout metadata and attach its Vatly ID. Metadata helps match records; it does
 not authorize access. Metadata is an object of string values with at most 50
 keys, keys up to 40 characters and values up to 500. Checkout and customer
-creation throw `FluentError` before sending anything outside those limits.
+creation throw `InvalidInputError` before sending anything outside those limits.
 
 `refunds` and `chargebacks` use `ReversalRepository`, which adds `listForOrder(id)`
 and `listForCustomer(id)`. Contracts accept sync or async implementations, except
@@ -172,6 +172,7 @@ Wire `webhookCalls` for deduplication and audit retention, and `events` for outb
 writes. They must share a transaction with repositories and bindings. Use your
 database's transaction context or request-scoped drivers, not a global variable
 shared by concurrent requests. The [webhook transaction steps](/packages/fluent-js/webhooks#idempotency-and-one-transaction)
-define what must commit or roll back together.
+define what must commit or roll back together, and the
+[full example](/packages/fluent-js/webhooks#a-complete-postgres-driver) shows one way to share it.
 
 For remote resource fields, use the [API reference](https://docs.vatly.com/api-reference).

@@ -249,8 +249,22 @@ For all fields and options, see the [Subscriptions API reference](https://docs.v
       <code>
         nextRenewalAt
       </code>
-      
-       / <code>
+    </td>
+    
+    <td>
+      <code>
+        string | null
+      </code>
+    </td>
+    
+    <td>
+      When the next renewal is attempted. Null once canceled or ended.
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
         renewedUntil
       </code>
     </td>
@@ -262,7 +276,7 @@ For all fields and options, see the [Subscriptions API reference](https://docs.v
     </td>
     
     <td>
-      Renewal timestamps.
+      End of the last paid billing period. Set from the start unless the subscription has a trial. Null during a trial, and after an immediate change of interval or billing date that moves the period, until the next paid renewal.
     </td>
   </tr>
   

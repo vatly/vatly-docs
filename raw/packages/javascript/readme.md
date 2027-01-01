@@ -295,7 +295,9 @@ return-type inventory is in the [operation reference](/packages/javascript/api).
 
 ## Error handling
 
-Every non-2xx response maps to a typed error extending `VatlyError`.
+Every error the SDK raises extends `VatlySdkError`. Every non-2xx response and
+network failure is a `VatlyError` (with `.status`, `0` for network failures);
+the other classes cover configuration, invalid arguments and webhooks.
 
 <table>
 <thead>
@@ -500,6 +502,98 @@ Every non-2xx response maps to a typed error extending `VatlyError`.
       Network failure / timeout.
     </td>
   </tr>
+  
+  <tr>
+    <td>
+      <code>
+        VatlyConfigurationError
+      </code>
+    </td>
+    
+    <td>
+      —
+    </td>
+    
+    <td>
+      Missing or malformed API key, a non-https <code>
+        baseUrl
+      </code>
+      
+      , invalid client options, a test helper called with a live key, or a runtime without <code>
+        fetch
+      </code>
+      
+       or Web Crypto. Not a <code>
+        VatlyError
+      </code>
+      
+      .
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        VatlyInvalidArgumentError
+      </code>
+    </td>
+    
+    <td>
+      —
+    </td>
+    
+    <td>
+      An invalid value passed to an SDK function, such as a malformed Money value. Not a <code>
+        VatlyError
+      </code>
+      
+      .
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        VatlyInvalidSignatureError
+      </code>
+    </td>
+    
+    <td>
+      —
+    </td>
+    
+    <td>
+      A webhook signature failed verification. Its subclass <code>
+        VatlyWebhookSecretNotConfiguredError
+      </code>
+      
+       means no secret is set. Not a <code>
+        VatlyError
+      </code>
+      
+      .
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        VatlyInvalidWebhookPayloadError
+      </code>
+    </td>
+    
+    <td>
+      —
+    </td>
+    
+    <td>
+      A signed webhook body is not a valid delivery. Not a <code>
+        VatlyError
+      </code>
+      
+      .
+    </td>
+  </tr>
 </tbody>
 </table>
 
@@ -534,9 +628,42 @@ import { toMinorUnits, fromMinorUnits } from "@getvatly/sdk";
 
 toMinorUnits({ value: "29.00", currency: "EUR" }); // → 2900n
 fromMinorUnits(2900n, "EUR");                       // → { value: "29.00", currency: "EUR" }
+toMinorUnits({ value: "-39.00", currency: "EUR" }); // → -3900n (credit orders)
 ```
+
+Both use the currency's own minor unit: 2 for EUR and USD, 0 for JPY. Negative
+values only appear in responses, such as credit orders; request amounts are
+never negative.
 
 ## Requirements
 
 - Node 20+, Cloudflare Workers, Vercel Edge, Deno, or Bun
 - Platform `fetch` and Web Crypto (built in on all supported runtimes)
+
+## Backward compatibility
+
+From v1.0.0, `@getvatly/sdk` follows [semantic versioning](https://semver.org):
+a minor or patch release does not break code that uses its public API. The
+public API is what `@getvatly/sdk` and `@getvatly/sdk/webhooks` export and
+this documentation describes. These are not covered:
+
+- The generated OpenAPI types `components`, `paths` and `operations`, which
+change whenever the API changes. Use the named types (`Order`,
+`Subscription`, `CreateCheckoutRequest`, ...) instead.
+- The low-level helpers `paginate`, `extractStartingAfter`,
+`buildClientInfoHeader`, `detectRuntime`, `parseSignatureHeader` and
+`computeSignatureV1`. They stay exported for tests and tooling, but may
+change in a minor release.
+- Subclassing the SDK's classes.
+- Dropping a Node.js version that has reached end of life upstream. Node 20 or
+later is required today.
+
+**The API grows, so these are minor changes, not breaking ones:** a new
+endpoint or resource method, a new optional request field, a new response
+field, a new value in a response enum (a status, `cancellationReason`,
+`currency`, an error `code`), and a new webhook event, which joins
+`WebhookEventName` and the `KnownWebhookEvent` union. Keep a `default` branch
+when you switch on an enum or an event name, and handle `event.known === false`
+for events your SDK version doesn't type yet.
+
+A new API version (`/v2`) comes with a new major version of the SDK.

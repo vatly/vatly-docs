@@ -209,6 +209,28 @@ Types, `components`, `paths`, and `operations` are exported from the package roo
   <tr>
     <td>
       <code>
+        customers.listOrders(id, params?)
+      </code>
+    </td>
+    
+    <td>
+      GET
+    </td>
+    
+    <td>
+      <code>
+        /customers/{id}/orders
+      </code>
+    </td>
+    
+    <td>
+      Page of Order
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
         customers.listSubscriptions(id, params?)
       </code>
     </td>
@@ -1149,7 +1171,8 @@ Types, `components`, `paths`, and `operations` are exported from the package roo
 </table>
 
 All top-level lists have a `listAll(params?, opts?)` async iterator. Nested
-subscription/refund lists have `listAllSubscriptions` / `listAllRefunds`.
+order/subscription/refund lists have `listAllOrders` / `listAllSubscriptions` /
+`listAllRefunds`.
 Pagination params: `limit`, `startingAfter`, `endingBefore`. Product/plan lists
 also accept `includeArchived`. Immediate cancellation uses
 `subscriptions.cancel(id, { immediately: true, ...requestOptions })`.

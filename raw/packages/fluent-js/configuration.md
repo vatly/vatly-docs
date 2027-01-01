@@ -63,8 +63,141 @@ export async function renameCustomer(vatly: Vatly, customerId: string, name: str
 }
 ```
 
-SDK errors pass through unchanged. Most local input and wiring errors use
-`FluentError`; missing billing-update redirects throw a plain `Error` in this alpha.
+SDK errors pass through unchanged. Fluent throws its own errors before sending
+anything; all but `WebhookModeMismatchError` are subclasses of `FluentError`:
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Error
+    </th>
+    
+    <th>
+      Thrown when
+    </th>
+    
+    <th>
+      Fields
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        IncompleteWiringError
+      </code>
+    </td>
+    
+    <td>
+      A feature needs a <code>
+        Wiring
+      </code>
+      
+       dependency you did not pass.
+    </td>
+    
+    <td>
+      <code>
+        dependency
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        IncompleteInformationError
+      </code>
+    </td>
+    
+    <td>
+      A request misses redirect URLs, items or an email, or <code>
+        state()
+      </code>
+      
+       is called on a handle without a record.
+    </td>
+    
+    <td>
+      <code>
+        fields
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        InvalidInputError
+      </code>
+    </td>
+    
+    <td>
+      Metadata, quantity, trial or mode would be refused by the API.
+    </td>
+    
+    <td>
+      
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        CustomerAlreadyBoundError
+      </code>
+    </td>
+    
+    <td>
+      A customer binding would be overwritten.
+    </td>
+    
+    <td>
+      <code>
+        hostCustomerId
+      </code>
+      
+      , <code>
+        attemptedVatlyCustomerId
+      </code>
+      
+      , <code>
+        existingVatlyCustomerId
+      </code>
+      
+      , <code>
+        existingHostCustomerId
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        WebhookModeMismatchError
+      </code>
+    </td>
+    
+    <td>
+      A signed webhook is for the other mode than the API key. It extends the SDK's <code>
+        VatlyInvalidSignatureError
+      </code>
+      
+      .
+    </td>
+    
+    <td>
+      <code>
+        webhookTestmode
+      </code>
+    </td>
+  </tr>
+</tbody>
+</table>
+
 Reuse an `idempotencyKey` when retrying the same mutation: a timeout does not mean
 it failed. See [checkout retries](/packages/fluent-js/checkouts#payloads-and-retries).
 

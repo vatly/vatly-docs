@@ -284,6 +284,17 @@ for await (const customer of vatly.customers.listAll()) {
 }
 ```
 
+## A customer's orders
+
+`GET /v1/customers/{customerId}/orders`, newest first. An unknown customer
+returns an empty list.
+
+```ts
+for await (const order of vatly.customers.listAllOrders("customer_abc123")) {
+  // order.customerDetails holds the billing address the customer paid with
+}
+```
+
 ## A customer's subscriptions
 
 `GET /v1/customers/{customerId}/subscriptions`

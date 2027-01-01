@@ -12228,19 +12228,25 @@ return-type inventory is in the [operation reference](https://docs.vatly.com/pac
 
 ## Error handling
 
-Every non-2xx response maps to a typed error extending `VatlyError`.
+Every error the SDK raises extends `VatlySdkError`. Every non-2xx response and
+network failure is a `VatlyError` (with `.status`, `0` for network failures);
+the other classes cover configuration, invalid arguments and webhooks.
 
-| Name                                         | Status | Description                                                                                           |
-| -------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
-| `VatlyAuthError`                             | `401`  | Missing or invalid API key.                                                                           |
-| `VatlyForbiddenError`                        | `403`  | Authenticated but not allowed.                                                                        |
-| `VatlyNotFoundError`                         | `404`  | Resource does not exist.                                                                              |
-| `VatlyConflictError`                         | `409`  | Conflict; inspect `.details` and `.retryAfter`.                                                       |
-| `VatlyValidationError`                       | `422`  | Invalid request; exposes `.errors: Record<string, string[]>`.                                         |
-| `VatlyRateLimitError`                        | `429`  | Rate limited; exposes `.retryAfter` (seconds).                                                        |
-| `VatlyServiceUnavailableError`               | `503`  | Temporarily unavailable, before processing; exposes `.retryAfter` (seconds). Extends `VatlyApiError`. |
-| `VatlyApiError`                              | other  | Any other API error.                                                                                  |
-| `VatlyConnectionError` / `VatlyTimeoutError` | —      | Network failure / timeout.                                                                            |
+| Name                                         | Status | Description                                                                                                                                                                        |
+| -------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VatlyAuthError`                             | `401`  | Missing or invalid API key.                                                                                                                                                        |
+| `VatlyForbiddenError`                        | `403`  | Authenticated but not allowed.                                                                                                                                                     |
+| `VatlyNotFoundError`                         | `404`  | Resource does not exist.                                                                                                                                                           |
+| `VatlyConflictError`                         | `409`  | Conflict; inspect `.details` and `.retryAfter`.                                                                                                                                    |
+| `VatlyValidationError`                       | `422`  | Invalid request; exposes `.errors: Record<string, string[]>`.                                                                                                                      |
+| `VatlyRateLimitError`                        | `429`  | Rate limited; exposes `.retryAfter` (seconds).                                                                                                                                     |
+| `VatlyServiceUnavailableError`               | `503`  | Temporarily unavailable, before processing; exposes `.retryAfter` (seconds). Extends `VatlyApiError`.                                                                              |
+| `VatlyApiError`                              | other  | Any other API error.                                                                                                                                                               |
+| `VatlyConnectionError` / `VatlyTimeoutError` | —      | Network failure / timeout.                                                                                                                                                         |
+| `VatlyConfigurationError`                    | —      | Missing or malformed API key, a non-https `baseUrl`, invalid client options, a test helper called with a live key, or a runtime without `fetch` or Web Crypto. Not a `VatlyError`. |
+| `VatlyInvalidArgumentError`                  | —      | An invalid value passed to an SDK function, such as a malformed Money value. Not a `VatlyError`.                                                                                   |
+| `VatlyInvalidSignatureError`                 | —      | A webhook signature failed verification. Its subclass `VatlyWebhookSecretNotConfiguredError` means no secret is set. Not a `VatlyError`.                                           |
+| `VatlyInvalidWebhookPayloadError`            | —      | A signed webhook body is not a valid delivery. Not a `VatlyError`.                                                                                                                 |
 
 Errors include the request method and URL, and `.code` when the body has one,
 such as `service_unavailable`. More codes may be added. Resource and list methods also raise
@@ -12273,12 +12279,45 @@ import { toMinorUnits, fromMinorUnits } from "@getvatly/sdk";
 
 toMinorUnits({ value: "29.00", currency: "EUR" }); // → 2900n
 fromMinorUnits(2900n, "EUR");                       // → { value: "29.00", currency: "EUR" }
+toMinorUnits({ value: "-39.00", currency: "EUR" }); // → -3900n (credit orders)
 ```
+
+Both use the currency's own minor unit: 2 for EUR and USD, 0 for JPY. Negative
+values only appear in responses, such as credit orders; request amounts are
+never negative.
 
 ## Requirements
 
 - Node 20+, Cloudflare Workers, Vercel Edge, Deno, or Bun
 - Platform `fetch` and Web Crypto (built in on all supported runtimes)
+
+## Backward compatibility
+
+From v1.0.0, `@getvatly/sdk` follows [semantic versioning](https://semver.org){rel="&#x22;nofollow&#x22;"}:
+a minor or patch release does not break code that uses its public API. The
+public API is what `@getvatly/sdk` and `@getvatly/sdk/webhooks` export and
+this documentation describes. These are not covered:
+
+- The generated OpenAPI types `components`, `paths` and `operations`, which
+  change whenever the API changes. Use the named types (`Order`,
+  `Subscription`, `CreateCheckoutRequest`, ...) instead.
+- The low-level helpers `paginate`, `extractStartingAfter`,
+  `buildClientInfoHeader`, `detectRuntime`, `parseSignatureHeader` and
+  `computeSignatureV1`. They stay exported for tests and tooling, but may
+  change in a minor release.
+- Subclassing the SDK's classes.
+- Dropping a Node.js version that has reached end of life upstream. Node 20 or
+  later is required today.
+
+**The API grows, so these are minor changes, not breaking ones:** a new
+endpoint or resource method, a new optional request field, a new response
+field, a new value in a response enum (a status, `cancellationReason`,
+`currency`, an error `code`), and a new webhook event, which joins
+`WebhookEventName` and the `KnownWebhookEvent` union. Keep a `default` branch
+when you switch on an enum or an event name, and handle `event.known === false`
+for events your SDK version doesn't type yet.
+
+A new API version (`/v2`) comes with a new major version of the SDK.
 
 
 # Customers
@@ -12366,6 +12405,17 @@ for await (const customer of vatly.customers.listAll()) {
 }
 ```
 
+## A customer's orders
+
+`GET /v1/customers/{customerId}/orders`, newest first. An unknown customer
+returns an empty list.
+
+```ts
+for await (const order of vatly.customers.listAllOrders("customer_abc123")) {
+  // order.customerDetails holds the billing address the customer paid with
+}
+```
+
 ## A customer's subscriptions
 
 `GET /v1/customers/{customerId}/subscriptions`
@@ -12431,7 +12481,7 @@ For all fields and options, see the [Checkouts API reference](https://docs.vatly
 `products[].trialDays` gives a subscription plan a trial of that many days. It
 must be at least `1`, and the API returns `422` when it is set on a one-off
 product. Omit it or pass `null` for no trial; the SDK rejects `0` or less with a
-`RangeError` before sending the request.
+`VatlyInvalidArgumentError` before sending the request.
 
 Optional fields the API marks nullable, such as `metadata`, `products[].price`
 and `products[].trialDays`, also accept `null`, which means the same as
@@ -12511,19 +12561,20 @@ For all fields and options, see the [Subscriptions API reference](https://docs.v
 
 ## The Subscription resource
 
-| Name                                   | Type                | Description                                                                        |
-| -------------------------------------- | ------------------- | ---------------------------------------------------------------------------------- |
-| `id`                                   | `string`            | Unique identifier (`subscription_…`).                                              |
-| `customerId`                           | `string`            | The customer this subscription belongs to.                                         |
-| `subscriptionPlanId`                   | `string`            | The plan this subscription is based on.                                            |
-| `name`                                 | `string`            | Display name.                                                                      |
-| `quantity`                             | `number`            | Number of units.                                                                   |
-| `status`                               | `string`            | `active`, `created`, `trial`, `on_grace_period`, `paused`, or `canceled`.          |
-| `interval` / `intervalCount`           | `string` / `number` | Billing cadence (e.g. `month` × 1).                                                |
-| `mandate`                              | `Mandate | null`    | Payment method on file: `{ method, maskedIdentifier }`. `null` until one is bound. |
-| `startedAt` / `endedAt` / `canceledAt` | `string | null`     | Lifecycle timestamps (ISO 8601).                                                   |
-| `nextRenewalAt` / `renewedUntil`       | `string | null`     | Renewal timestamps.                                                                |
-| `testmode`                             | `boolean`           | Whether this is a test subscription.                                               |
+| Name                                   | Type                | Description                                                                                                                                                                                                                     |
+| -------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                   | `string`            | Unique identifier (`subscription_…`).                                                                                                                                                                                           |
+| `customerId`                           | `string`            | The customer this subscription belongs to.                                                                                                                                                                                      |
+| `subscriptionPlanId`                   | `string`            | The plan this subscription is based on.                                                                                                                                                                                         |
+| `name`                                 | `string`            | Display name.                                                                                                                                                                                                                   |
+| `quantity`                             | `number`            | Number of units.                                                                                                                                                                                                                |
+| `status`                               | `string`            | `active`, `created`, `trial`, `on_grace_period`, `paused`, or `canceled`.                                                                                                                                                       |
+| `interval` / `intervalCount`           | `string` / `number` | Billing cadence (e.g. `month` × 1).                                                                                                                                                                                             |
+| `mandate`                              | `Mandate | null`    | Payment method on file: `{ method, maskedIdentifier }`. `null` until one is bound.                                                                                                                                              |
+| `startedAt` / `endedAt` / `canceledAt` | `string | null`     | Lifecycle timestamps (ISO 8601).                                                                                                                                                                                                |
+| `nextRenewalAt`                        | `string | null`     | When the next renewal is attempted. Null once canceled or ended.                                                                                                                                                                |
+| `renewedUntil`                         | `string | null`     | End of the last paid billing period. Set from the start unless the subscription has a trial. Null during a trial, and after an immediate change of interval or billing date that moves the period, until the next paid renewal. |
+| `testmode`                             | `boolean`           | Whether this is a test subscription.                                                                                                                                                                                            |
 
 ## Retrieve a subscription
 
@@ -13056,14 +13107,21 @@ resource — no casts, no follow-up API call (Vatly sends fat, signed payloads, 
 `object` is the full `GET /…/{id}` snapshot).
 
 ```ts
-import { constructWebhookEventFromRequest } from "@getvatly/sdk/webhooks";
+import {
+  VatlyWebhookSecretNotConfiguredError,
+  constructWebhookEventFromRequest,
+} from "@getvatly/sdk/webhooks";
 
 export async function POST(request: Request): Promise<Response> {
   let event;
   try {
-    event = await constructWebhookEventFromRequest(request, process.env.VATLY_WEBHOOK_SECRET!);
-  } catch {
-    return new Response("invalid signature", { status: 400 });
+    event = await constructWebhookEventFromRequest(request, process.env.VATLY_WEBHOOK_SECRET ?? "");
+  } catch (err) {
+    // No secret yet: the delivery may be genuine, so let Vatly retry it later.
+    if (err instanceof VatlyWebhookSecretNotConfiguredError) {
+      return new Response("webhook secret not configured", { status: 503 });
+    }
+    return new Response("invalid webhook", { status: 400 });
   }
 
   if (!event.known) {
@@ -13201,6 +13259,7 @@ Types, `components`, `paths`, and `operations` are exported from the package roo
 | `customers.get(id)`                               | GET    | `/customers/{id}`                                       | Customer                                       |
 | `customers.update(id, body)`                      | PATCH  | `/customers/{id}`                                       | Customer                                       |
 | `customers.createPortalSession(id, body?)`        | POST   | `/customers/{id}/portal-sessions`                       | PortalSession                                  |
+| `customers.listOrders(id, params?)`               | GET    | `/customers/{id}/orders`                                | Page of Order                                  |
 | `customers.listSubscriptions(id, params?)`        | GET    | `/customers/{id}/subscriptions`                         | Page of Subscription                           |
 | `customers.getSubscription(id, subId)`            | GET    | `/customers/{id}/subscriptions/{subId}`                 | Subscription                                   |
 | `oneOffProducts.list(params?)`                    | GET    | `/one-off-products`                                     | Page of OneOffProduct                          |
@@ -13245,7 +13304,8 @@ Types, `components`, `paths`, and `operations` are exported from the package roo
 | `testHelpers.simulateOrderPayment(id, body)`      | POST   | `/test-helpers/orders/{id}/simulate-payment`            | Order                                          |
 
 All top-level lists have a `listAll(params?, opts?)` async iterator. Nested
-subscription/refund lists have `listAllSubscriptions` / `listAllRefunds`.
+order/subscription/refund lists have `listAllOrders` / `listAllSubscriptions` /
+`listAllRefunds`.
 Pagination params: `limit`, `startingAfter`, `endingBefore`. Product/plan lists
 also accept `includeArchived`. Immediate cancellation uses
 `subscriptions.cancel(id, { immediately: true, ...requestOptions })`.
@@ -13407,8 +13467,17 @@ export async function renameCustomer(vatly: Vatly, customerId: string, name: str
 }
 ```
 
-SDK errors pass through unchanged. Most local input and wiring errors use
-`FluentError`; missing billing-update redirects throw a plain `Error` in this alpha.
+SDK errors pass through unchanged. Fluent throws its own errors before sending
+anything; all but `WebhookModeMismatchError` are subclasses of `FluentError`:
+
+| Error                        | Thrown when                                                                                                 | Fields                                                                                            |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `IncompleteWiringError`      | A feature needs a `Wiring` dependency you did not pass.                                                     | `dependency`                                                                                      |
+| `IncompleteInformationError` | A request misses redirect URLs, items or an email, or `state()` is called on a handle without a record.     | `fields`                                                                                          |
+| `InvalidInputError`          | Metadata, quantity, trial or mode would be refused by the API.                                              |                                                                                                   |
+| `CustomerAlreadyBoundError`  | A customer binding would be overwritten.                                                                    | `hostCustomerId`, `attemptedVatlyCustomerId`, `existingVatlyCustomerId`, `existingHostCustomerId` |
+| `WebhookModeMismatchError`   | A signed webhook is for the other mode than the API key. It extends the SDK's `VatlyInvalidSignatureError`. | `webhookTestmode`                                                                                 |
+
 Reuse an `idempotencyKey` when retrying the same mutation: a timeout does not mean
 it failed. See [checkout retries](https://docs.vatly.com/packages/fluent-js/checkouts#payloads-and-retries).
 
@@ -13449,7 +13518,7 @@ rather than duplicating them. `store` can match a pending host record using
 checkout metadata and attach its Vatly ID. Metadata helps match records; it does
 not authorize access. Metadata is an object of string values with at most 50
 keys, keys up to 40 characters and values up to 500. Checkout and customer
-creation throw `FluentError` before sending anything outside those limits.
+creation throw `InvalidInputError` before sending anything outside those limits.
 
 `refunds` and `chargebacks` use `ReversalRepository`, which adds `listForOrder(id)`
 and `listForCustomer(id)`. Contracts accept sync or async implementations, except
@@ -13477,7 +13546,8 @@ Wire `webhookCalls` for deduplication and audit retention, and `events` for outb
 writes. They must share a transaction with repositories and bindings. Use your
 database's transaction context or request-scoped drivers, not a global variable
 shared by concurrent requests. The [webhook transaction steps](https://docs.vatly.com/packages/fluent-js/webhooks#idempotency-and-one-transaction)
-define what must commit or roll back together.
+define what must commit or roll back together, and the
+[full example](https://docs.vatly.com/packages/fluent-js/webhooks#a-complete-postgres-driver) shows one way to share it.
 
 For remote resource fields, use the [API reference](https://docs.vatly.com/api-reference){rel="&#x22;nofollow&#x22;"}.
 
@@ -13619,6 +13689,33 @@ now; each call adds one, so a second returns a `422`. The resulting order lists
 the discount; see [Orders](https://docs.vatly.com/packages/fluent-js/orders#discounts) and the
 [Discounts guide](https://docs.vatly.com/guides/discounts){rel="&#x22;nofollow&#x22;"}.
 
+## Prefill the billing address
+
+```ts
+import type { Vatly } from '@getvatly/fluent';
+
+export function prefilledCheckout(vatly: Vatly, productId: string) {
+  return vatly
+    .checkoutBuilder()
+    .withItems([{ id: productId }])
+    .withBillingAddress({
+      fullName: 'Ada Lovelace',
+      companyName: 'Analytical Engines BV',
+      streetAndNumber: 'Keizersgracht 1',
+      postalCode: '1015 AA',
+      city: 'Amsterdam',
+      country: 'NL',
+      taxId: 'NL123456789B01',
+    })
+    .create();
+}
+```
+
+`withBillingAddress()` prefills the hosted checkout's billing fields; the customer
+can still edit them. A `country` takes precedence over the customer's IP address
+when Vatly determines their country. A `taxId` is only a prefill and is not
+registered until the customer submits the checkout.
+
 ## Payloads and retries
 
 Use a new builder per purchase. `payload(overrides?)` returns a detached request
@@ -13644,6 +13741,12 @@ and [Subscription Plans](https://docs.vatly.com/api-reference/subscription-plans
 Change an existing subscription with `vatly.subscription(localRecord)`. Load and
 authorize the record from your [repository](https://docs.vatly.com/packages/fluent-js/coreconcepts); wire that repository
 into `Vatly` so swap, resume, and sync can save changes.
+
+When you only have the id, call `vatly.subscription(id)`. Every API call works the
+same. Swap, resume and sync save the API's answer when the subscription is stored
+and then `model()` returns it; until then, or while it is not stored, `model()`
+returns null and `state()` throws `IncompleteInformationError`. Authorize the id
+before acting on it.
 
 ## Change plan or quantity
 
@@ -13702,7 +13805,8 @@ export async function resume(vatly: Vatly, local: LocalSubscription) {
 }
 ```
 
-`cancel()` uses the API's default timing; `{ immediately: true }` cancels now.
+`cancel()` ends the subscription at the end of the current billing period, so the
+customer keeps access until then; `{ immediately: true }` ends it now.
 Cancellation waits for [webhooks](https://docs.vatly.com/packages/fluent-js/webhooks) to set local `endsAt`. Resume clears
 it after the API succeeds. `cancellationReason()` fetches the remote reason.
 
@@ -13710,14 +13814,24 @@ it after the API succeeds. `cancellationReason()` fetches the remote reason.
 `state()` derives `active`, `valid`, `recurring`, `cancelled`, `onGracePeriod`, and
 `ended` from `endsAt`. Check Vatly's `status` separately for states such as paused.
 
-### Grace-period limitation in this alpha
+### When access ends
 
-This alpha's `sync()` and cancellation reactions set `endsAt` to
-`endedAt ?? canceledAt`. During a grace period, `endedAt` can be null and
-`canceledAt` is the cancellation request time, not the access deadline. The local
-flags can therefore report an ended subscription while access is still owed.
-Keep entitlement decisions separate from `state()` until this is corrected;
-confirm the grace deadline before changing access. Do not use `canceledAt` as an expiry.
+`endsAt` is `endedAt` once the subscription has ended. While it is canceled but
+still paid for (`status: "on_grace_period"`), `endsAt` is the end of the paid
+period: `renewedUntil`, else `nextRenewalAt`. It is null while the subscription is
+not canceled. `canceledAt` is when the cancellation was requested, never the
+access deadline. `subscriptionEndsAt(subscription)` applies the same rule to any
+subscription resource. A canceled subscription without `endedAt` ends at
+`canceledAt`.
+
+`renewedUntil` is the end of the last paid billing period. Vatly sets it when a
+subscription starts without a trial and moves it with each paid renewal. It is
+null during a trial, and after an immediate change of interval or billing date
+until the next paid renewal; `endsAt` then uses `nextRenewalAt`. If a renewal
+payment is still pending when the customer cancels, `endsAt` can be earlier
+than the end Vatly uses; `sync()` corrects it, so call it when a
+`subscription.updated` arrives for a subscription in `on_grace_period`. Check
+Vatly's `status` (`on_grace_period`) when that difference matters.
 
 ## Update billing details
 
@@ -13915,6 +14029,10 @@ export function webhookRoute(vatly: Vatly) {
       const processed = await vatly.webhookProcessor().handleRequest(request);
       return new Response(null, { status: processed ? 201 : 200 });
     } catch (error) {
+      // No secret configured yet: answer 503 so Vatly retries once it is set.
+      if (error instanceof Error && error.name === 'VatlyWebhookSecretNotConfiguredError') {
+        return new Response('Webhook secret not configured', { status: 503 });
+      }
       if (error instanceof VatlyInvalidSignatureError) {
         return new Response('Invalid signature', { status: 400 });
       }
@@ -13930,6 +14048,11 @@ Set `webhookSecret`, `webhookCalls`, and the repositories you want updated in
 authenticate deliveries. Pass the original unread request, not reserialized JSON.
 For raw bytes, use `processor.handle(rawBody, signatureHeader)`.
 
+A missing, empty or blank `webhookSecret` refuses every delivery before anything
+is stored. From `@getvatly/sdk` 1.0 it throws `VatlyWebhookSecretNotConfiguredError`,
+a subclass of `VatlyInvalidSignatureError`, so check it first as above; earlier SDKs
+report it as an invalid signature.
+
 The SDK checks `Vatly-Signature` HMAC and timestamp before touching storage.
 Keep timestamp checks enabled. To rotate secrets, set `webhookSecret` to an array
 of accepted secrets.
@@ -13940,14 +14063,26 @@ the key is live, is refused before anything is stored. `handle()` then throws a
 
 ## Idempotency and one transaction
 
-Implement `WebhookCalls.process(event, work)` in one transaction shared by all
+Implement `WebhookCalls.process(event, work, retained)` in one transaction shared by all
 [storage drivers](https://docs.vatly.com/packages/fluent-js/coreconcepts#webhook-storage):
 
 1. Lock or claim the signed `event.id`. If already committed, return false.
-2. Retain the verified envelope, including unknown events.
+2. Retain `retained`, including unknown events. It is the verified envelope with
+   every string in the object's `customerDetails`, `billingAddress`,
+   `shippingAddress` and `mandate` replaced by `"[redacted]"`, as fluent-php does,
+   so those names, emails, addresses, tax IDs and payment details stay out of the
+   log. It still holds your own `metadata` and signed links such as
+   `links.customerInvoice`, which opens the invoice for 72 hours; keep personal
+   data out of metadata and restrict access to the log. Never store `event`
+   itself; reactions and dispatch already receive the unredacted data.
 3. Await `work()` to run reactions and dispatch.
 4. Mark the ID processed and commit resource changes, bindings, audit, and outbox
    together. Return true. Roll back everything on failure.
+
+Delete retained calls after your retention period, for example with a daily job
+that removes rows older than 30 days; keep the processed `event.id`s at least as
+long as Vatly can redeliver. `redactWebhookEvent(event)` builds the same copy if
+you log events elsewhere.
 
 Never commit the deduplication row before the work; a failure would lose the retry.
 Use signed `event.id`, not the unsigned `Vatly-Event-Id` header. Scope keys and rows
@@ -13957,26 +14092,127 @@ Write to an outbox in `events.dispatch`. Send email and make network calls from 
 worker after commit. Deliveries can arrive out of order; reconcile conflicting
 snapshots with the API.
 
+## A complete Postgres driver
+
+`Wiring` is fixed per `Vatly` instance, so drivers find the open transaction
+through `AsyncLocalStorage` instead of a shared variable. This sketch uses
+[`pg`](https://node-postgres.com){rel="&#x22;nofollow&#x22;"}; any database with transactions works the same.
+
+```sql
+create table vatly_webhook_calls (
+  event_id text primary key,
+  event_name text not null,
+  payload jsonb not null,           -- the redacted copy
+  processed_at timestamptz,
+  received_at timestamptz not null default now()
+);
+create table vatly_subscriptions (
+  id text primary key,
+  host_customer_id text,
+  data jsonb not null
+);
+```
+
+```ts
+import { AsyncLocalStorage } from 'node:async_hooks';
+import type { Pool, PoolClient } from 'pg';
+import type { LocalSubscription, Repository, WebhookCalls } from '@getvatly/fluent';
+
+const tx = new AsyncLocalStorage<PoolClient>();
+
+export function db(pool: Pool) {
+  // Inside processing, use the webhook's transaction; elsewhere, the pool.
+  const q = () => tx.getStore() ?? pool;
+
+  const webhookCalls: WebhookCalls = {
+    async process(event, work, retained) {
+      const client = await pool.connect();
+      let failed = false;
+      try {
+        await client.query('begin');
+        // Claim the signed id; a committed row means the event is already done.
+        const claim = await client.query(
+          `insert into vatly_webhook_calls (event_id, event_name, payload)
+           values ($1, $2, $3)
+           on conflict (event_id) do update set event_id = excluded.event_id
+           returning processed_at`,
+          [event.id, event.eventName, retained],
+        );
+        if (claim.rows[0].processed_at) {
+          await client.query('rollback');
+          return false;
+        }
+        await tx.run(client, work);
+        await client.query(
+          'update vatly_webhook_calls set processed_at = now() where event_id = $1',
+          [event.id],
+        );
+        await client.query('commit');
+        return true;
+      } catch (error) {
+        failed = true;
+        await client.query('rollback').catch(() => {});
+        throw error; // Answer 500 so Vatly retries.
+      } finally {
+        client.release(failed); // Discard a connection that failed; it may be broken.
+      }
+    },
+  };
+
+  const subscriptions: Repository<LocalSubscription> = {
+    async findByVatlyId(id) {
+      const { rows } = await q().query('select data from vatly_subscriptions where id = $1', [id]);
+      return rows[0]?.data ?? null;
+    },
+    async store(data) {
+      await q().query(
+        'insert into vatly_subscriptions (id, host_customer_id, data) values ($1, $2, $3)',
+        [data.id, data.hostCustomerId, data],
+      );
+      return data;
+    },
+    async update(id, data) {
+      // undefined fields are dropped by JSON; null clears a field.
+      const { rows } = await q().query(
+        'update vatly_subscriptions set data = data || $2::jsonb where id = $1 returning data',
+        [id, JSON.stringify(data)],
+      );
+      return rows[0].data;
+    },
+  };
+
+  return { webhookCalls, subscriptions };
+}
+```
+
+Pass both into `new Vatly({ api, webhookSecret, ...db(pool) })`. The `on conflict`
+row lock makes a concurrent delivery of the same event wait for the first to
+commit or roll back, so the work runs once. Orders, refunds, chargebacks, bindings
+and your outbox follow the `subscriptions` pattern: query through `q()`.
+
 ## What Fluent persists
 
 | Event                                                                | Built-in action when the repository is wired                                                                                                                                                  |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `subscription.started`                                               | Create or update a local subscription; a new saved row emits `local.subscription_created`.                                                                                                    |
-| `subscription.updated`, `subscription.billing_updated`               | Update plan, name, quantity, status, and non-null mandate on an existing row; otherwise skip.                                                                                                 |
-| `subscription.resumed`                                               | Update an existing row and clear `endsAt`.                                                                                                                                                    |
-| Cancellation events and grace-period completion                      | Update an existing row's `endsAt` and cancellation reason.                                                                                                                                    |
+| `subscription.updated`, `subscription.billing_updated`               | Write the signed snapshot to an existing row, except the cancellation fields; otherwise skip.                                                                                                 |
+| Cancellation events and grace-period completion                      | Write the whole snapshot to an existing row, with [`endsAt`](https://docs.vatly.com/packages/fluent-js/subscriptions#when-access-ends) derived from it; otherwise skip.                       |
+| `subscription.resumed`                                               | Write the snapshot to an existing row and clear `endsAt`.                                                                                                                                     |
 | `order.paid`, `order.payment_failed`                                 | Create or update an order using the signed status, with order and line `discounts` stored as empty lists when the delivery omits them; a newly stored paid order emits `local.order_created`. |
 | `order.canceled`                                                     | Update status and cancellation reason on an existing order; otherwise skip.                                                                                                                   |
 | `refund.completed`, `refund.failed`, `refund.canceled`               | Upsert a refund if `refunds` is wired, with `metadata` stored as null when the delivery omits it.                                                                                             |
 | `order.chargeback_received`, `order.chargeback_reversed`             | Upsert a chargeback if `chargebacks` is wired.                                                                                                                                                |
 | Scheduled subscription updates, catalogue, checkout, `webhook.setup` | Dispatch only; no built-in resource write.                                                                                                                                                    |
 
+Deliveries can arrive late or be retried after newer ones. Only cancellation,
+grace-completion and resume events write `endsAt`, `canceledAt`, `endedAt` and
+`cancellationReason`; other snapshots leave them as stored. If a resume and a
+cancellation still arrive in the wrong order, call `sync()` to take Vatly's
+current state.
+
 Reactions use the signed snapshot without an API GET. Missing repositories skip
 writes, not dispatch. Null billing-event mandates leave the local mandate unchanged;
 subscription `sync()` reconciles removal.
-
-Before using subscription state to grant or revoke access, read the
-[grace-period limitation in this alpha](https://docs.vatly.com/packages/fluent-js/subscriptions#grace-period-limitation-in-this-alpha).
 
 ## Application events and extensions
 
