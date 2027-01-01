@@ -6,6 +6,8 @@
 
 The order model contains all the information about your orders, including the order details, customer information, line items, and tax information.
 
+A refund or chargeback creates a credit note order, which carries negative `total`, `subtotal`, line, tax and discount amounts, such as `"-39.00"`. Amounts you send in a request are never negative.
+
 ### Properties
 
 <table>

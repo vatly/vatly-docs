@@ -290,7 +290,7 @@ Returns the subscription **as it was before the renewal**: `renewedAt`, `renewed
   "endedAt": null,
   "canceledAt": null,
   "renewedAt": null,
-  "renewedUntil": null,
+  "renewedUntil": "2024-02-15T10:30:00Z",
   "nextRenewalAt": "2024-02-15T10:30:00Z",
   "trialUntil": null,
   "scheduledUpdate": null,

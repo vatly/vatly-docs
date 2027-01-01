@@ -250,7 +250,7 @@ $subscription = $vatly->testHelpers->fastForwardRenewal('subscription_Lp3mNvBxKw
   "endedAt": null,
   "canceledAt": null,
   "renewedAt": null,
-  "renewedUntil": null,
+  "renewedUntil": "2024-02-15T10:30:00Z",
   "nextRenewalAt": "2024-02-15T10:30:00Z",
   "trialUntil": null,
   "scheduledUpdate": null,
@@ -517,7 +517,7 @@ This helper is **asynchronous, just like a live payment**. The request is valida
 
 <note>
 
-A payment that already completed or failed cannot be simulated again. If the payment mandate is not active yet, no payment exists: `failed` still starts a payment recovery, but `paid` is rejected. Only one simulation per order can be queued at a time; a second request while one is queued returns `409`.
+A payment that already completed or failed cannot be simulated again. If the payment mandate is not active yet, no payment exists: `failed` still starts a payment recovery, but `paid` is rejected. Only one simulation per order can be queued at a time; a second request while one is queued returns `409`. A request sent right after the order was created can also return `409` while its payment is still being created, with `details.retry_with_new_idempotency_key` set to `true`. That response is stored for the `Idempotency-Key` you sent, so retry a few seconds later with a new key.
 
 </note>
 

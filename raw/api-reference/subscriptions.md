@@ -530,7 +530,7 @@ The subscription model contains all the information about recurring billing rela
     </td>
     
     <td>
-      Current billing period end date (ISO 8601 format).
+      End of the last paid billing period (ISO 8601 format). Set from the start for a subscription without a trial, since the checkout pays the first period. Null during a trial, and after an immediate change of interval or billing date that starts a new period before it and ends that period on another date, until the next paid renewal.
     </td>
   </tr>
   
@@ -640,7 +640,7 @@ The subscription model contains all the information about recurring billing rela
         subscription.update_scheduled
       </code>
       
-       webhook. Cleared when the change is applied at renewal, and when it is discarded because the subscription was canceled before that renewal.
+       webhook. Cleared when the change is applied at renewal, and when it is discarded because the subscription was canceled before that renewal. For a consumer whose paid term longer than a month ends at that renewal, it shows monthly billing at the agreed monthly price, not the raw scheduled price and interval.
     </td>
   </tr>
   
