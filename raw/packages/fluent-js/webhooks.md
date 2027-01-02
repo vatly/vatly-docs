@@ -56,7 +56,8 @@ Implement `WebhookCalls.process(event, work, retained)` in one transaction share
 1. Lock or claim the signed `event.id`. If already committed, return false.
 2. Retain `retained`, including unknown events. It is the verified envelope with
 every string in the object's `customerDetails`, `billingAddress`,
-`shippingAddress` and `mandate` replaced by `"[redacted]"`, as fluent-php does,
+`shippingAddress` and `mandate`, and a customer object's own `email` and
+`name`, replaced by `"[redacted]"`, as fluent-php does,
 so those names, emails, addresses, tax IDs and payment details stay out of the
 log. It still holds your own `metadata` and signed links such as
 `links.customerInvoice`, which opens the invoice for 72 hours; keep personal
@@ -325,6 +326,10 @@ and your outbox follow the `subscriptions` pattern: query through `q()`.
     <td>
       <code>
         order.chargeback_received
+      </code>
+      
+      , <code>
+        order.chargeback_completed
       </code>
       
       , <code>

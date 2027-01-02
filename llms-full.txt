@@ -14069,7 +14069,8 @@ Implement `WebhookCalls.process(event, work, retained)` in one transaction share
 1. Lock or claim the signed `event.id`. If already committed, return false.
 2. Retain `retained`, including unknown events. It is the verified envelope with
    every string in the object's `customerDetails`, `billingAddress`,
-   `shippingAddress` and `mandate` replaced by `"[redacted]"`, as fluent-php does,
+   `shippingAddress` and `mandate`, and a customer object's own `email` and
+   `name`, replaced by `"[redacted]"`, as fluent-php does,
    so those names, emails, addresses, tax IDs and payment details stay out of the
    log. It still holds your own `metadata` and signed links such as
    `links.customerInvoice`, which opens the invoice for 72 hours; keep personal
@@ -14192,17 +14193,17 @@ and your outbox follow the `subscriptions` pattern: query through `q()`.
 
 ## What Fluent persists
 
-| Event                                                                | Built-in action when the repository is wired                                                                                                                                                  |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `subscription.started`                                               | Create or update a local subscription; a new saved row emits `local.subscription_created`.                                                                                                    |
-| `subscription.updated`, `subscription.billing_updated`               | Write the signed snapshot to an existing row, except the cancellation fields; otherwise skip.                                                                                                 |
-| Cancellation events and grace-period completion                      | Write the whole snapshot to an existing row, with [`endsAt`](https://docs.vatly.com/packages/fluent-js/subscriptions#when-access-ends) derived from it; otherwise skip.                       |
-| `subscription.resumed`                                               | Write the snapshot to an existing row and clear `endsAt`.                                                                                                                                     |
-| `order.paid`, `order.payment_failed`                                 | Create or update an order using the signed status, with order and line `discounts` stored as empty lists when the delivery omits them; a newly stored paid order emits `local.order_created`. |
-| `order.canceled`                                                     | Update status and cancellation reason on an existing order; otherwise skip.                                                                                                                   |
-| `refund.completed`, `refund.failed`, `refund.canceled`               | Upsert a refund if `refunds` is wired, with `metadata` stored as null when the delivery omits it.                                                                                             |
-| `order.chargeback_received`, `order.chargeback_reversed`             | Upsert a chargeback if `chargebacks` is wired.                                                                                                                                                |
-| Scheduled subscription updates, catalogue, checkout, `webhook.setup` | Dispatch only; no built-in resource write.                                                                                                                                                    |
+| Event                                                                                  | Built-in action when the repository is wired                                                                                                                                                  |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `subscription.started`                                                                 | Create or update a local subscription; a new saved row emits `local.subscription_created`.                                                                                                    |
+| `subscription.updated`, `subscription.billing_updated`                                 | Write the signed snapshot to an existing row, except the cancellation fields; otherwise skip.                                                                                                 |
+| Cancellation events and grace-period completion                                        | Write the whole snapshot to an existing row, with [`endsAt`](https://docs.vatly.com/packages/fluent-js/subscriptions#when-access-ends) derived from it; otherwise skip.                       |
+| `subscription.resumed`                                                                 | Write the snapshot to an existing row and clear `endsAt`.                                                                                                                                     |
+| `order.paid`, `order.payment_failed`                                                   | Create or update an order using the signed status, with order and line `discounts` stored as empty lists when the delivery omits them; a newly stored paid order emits `local.order_created`. |
+| `order.canceled`                                                                       | Update status and cancellation reason on an existing order; otherwise skip.                                                                                                                   |
+| `refund.completed`, `refund.failed`, `refund.canceled`                                 | Upsert a refund if `refunds` is wired, with `metadata` stored as null when the delivery omits it.                                                                                             |
+| `order.chargeback_received`, `order.chargeback_completed`, `order.chargeback_reversed` | Upsert a chargeback if `chargebacks` is wired.                                                                                                                                                |
+| Scheduled subscription updates, catalogue, checkout, `webhook.setup`                   | Dispatch only; no built-in resource write.                                                                                                                                                    |
 
 Deliveries can arrive late or be retried after newer ones. Only cancellation,
 grace-completion and resume events write `endsAt`, `canceledAt`, `endedAt` and
