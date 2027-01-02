@@ -2,14 +2,12 @@
 
 > Create checkouts and manage billing with @getvatly/fluent on your server.
 
-> **Alpha — under active development. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading.**
-
 Create checkouts and manage billing with `@getvatly/fluent` on your server.
 Vatly is the European Merchant of Record for AI, software and digital products.
-Install the latest alpha of both packages:
+Install both packages:
 
 ```sh
-npm install --save-exact @getvatly/sdk @getvatly/fluent
+npm install @getvatly/sdk @getvatly/fluent
 ```
 
 ## Start a subscription

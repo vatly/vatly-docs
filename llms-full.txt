@@ -13346,14 +13346,12 @@ recovery timelines and event semantics.
 
 # JavaScript Fluent
 
-> **Alpha — under active development. Every alpha release may include breaking changes. Lock the version you install and review the release notes before upgrading.**
-
 Create checkouts and manage billing with `@getvatly/fluent` on your server.
 Vatly is the European Merchant of Record for AI, software and digital products.
-Install the latest alpha of both packages:
+Install both packages:
 
 ```sh
-npm install --save-exact @getvatly/sdk @getvatly/fluent
+npm install @getvatly/sdk @getvatly/fluent
 ```
 
 ## Start a subscription
@@ -13404,10 +13402,10 @@ The [OpenAPI spec](https://docs.vatly.com/openapi.yaml){rel="&#x22;nofollow&#x22
 
 # Installation and configuration
 
-Fluent requires `@getvatly/sdk` as a peer. Install the latest alpha of both; `--save-exact` pins the installed versions:
+Fluent requires `@getvatly/sdk` 1.0 or later as a peer. Install both:
 
 ```sh
-npm install --save-exact @getvatly/sdk @getvatly/fluent
+npm install @getvatly/sdk @getvatly/fluent
 ```
 
 Use Node 20+ or a runtime with Fetch and Web Crypto. ESM, CommonJS, and TypeScript

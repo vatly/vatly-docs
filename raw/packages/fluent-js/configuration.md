@@ -1,11 +1,11 @@
 # Installation and configuration
 
-> Fluent requires @getvatly/sdk as a peer.
+> Fluent requires @getvatly/sdk 1.0 or later as a peer.
 
-Fluent requires `@getvatly/sdk` as a peer. Install the latest alpha of both; `--save-exact` pins the installed versions:
+Fluent requires `@getvatly/sdk` 1.0 or later as a peer. Install both:
 
 ```sh
-npm install --save-exact @getvatly/sdk @getvatly/fluent
+npm install @getvatly/sdk @getvatly/fluent
 ```
 
 Use Node 20+ or a runtime with Fetch and Web Crypto. ESM, CommonJS, and TypeScript
